@@ -1,730 +1,671 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RADICAL Cybertools - Next-Gen Scientific Computing</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Space Grotesk', sans-serif;
-            background: #0a0a0a;
-            color: #ffffff;
-            overflow-x: hidden;
-            line-height: 1.6;
-        }
-        
-        /* Animated background */
-        .bg-animation {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100vh;
-            z-index: -2;
-            background: linear-gradient(45deg, #0a0a0a, #1a1a2e, #16213e, #0f3460);
-            background-size: 400% 400%;
-            animation: gradientFlow 15s ease infinite;
-        }
-        
-        @keyframes gradientFlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        
-        /* Floating particles */
-        .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100vh;
-            z-index: -1;
-            pointer-events: none;
-        }
-        
-        .particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: linear-gradient(45deg, #00f5ff, #ff0080);
-            border-radius: 50%;
-            animation: float 20s infinite linear;
-            opacity: 0.6;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>RADICAL Cybertools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f7f9fc;
+      --surface: #ffffff;
+      --border: #e3e8ef;
+      --text: #1f2933;
+      --text-muted: #52606d;
+      --accent: #2b6cb0;
+      --accent-hover: #1f5591;
+      --accent-soft: #e8f1fb;
+      /* Section colours */
+      --core: #2b6cb0;
+      --frameworks: #7c4dbc;
+      --legacy: #c27c0e;
+      /* Badge colours (from the original site) */
+      --badge-code: #4378BD;
+      --badge-web: #D55369;
+      --badge-cite: #62B365;
+      --badge-pypi: #E08A3C;
+      --hero-bg: linear-gradient(120deg, #e8f1fb 0%, #f3ecfb 50%, #eaf7ef 100%);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161b26;
+        --bg-alt: #1b2230;
+        --surface: #1f2736;
+        --border: #2e3a4d;
+        --text: #e8ecf2;
+        --text-muted: #a9b4c2;
+        --accent: #6aa9ec;
+        --accent-hover: #90c0f2;
+        --accent-soft: #233650;
+        --core: #6aa9ec;
+        --frameworks: #b392e6;
+        --legacy: #e6a94a;
+        --hero-bg: linear-gradient(120deg, #1c2a40 0%, #2a2340 50%, #1c3330 100%);
+      }
+    }
 
-        /* Hero section */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            padding: 2rem;
-        }
-        
-        .hero-content {
-            text-align: center;
-            max-width: 1200px;
-            z-index: 2;
-        }
-        
-        .hero-title-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 2rem;
-            margin-bottom: 1rem;
-            flex-wrap: wrap;
-        }
-        
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        
-        .hero-title {
-            font-size: clamp(3rem, 8vw, 8rem);
-            font-weight: 700;
-            background: linear-gradient(135deg, #00f5ff, #cc8cac, #cca2f3, #a1e5b2);
-            background-size: 300% 300%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: titleGlow 3s ease-in-out infinite alternate;
-            text-shadow: 0 0 30px rgba(255, 255, 255, 0);
-            transform-style: preserve-3d;
-            perspective: 1000px;
-        }
-        
-        @keyframes titleGlow {
-            0% { background-position: 0% 50%; filter: drop-shadow(0 0 20px rgba(0, 245, 255, 0.3)); }
-            100% { background-position: 100% 50%; filter: drop-shadow(0 0 40px rgba(255, 0, 128, 0.4)); }
-        }
-        
-        .hero-subtitle {
-            font-size: clamp(1.2rem, 3vw, 2rem);
-            font-weight: 500;
-            margin-bottom: 2rem;
-            background: linear-gradient(90deg, #ffffff, #b3b3b3);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: slideInUp 1s ease-out 0.5s both;
-        }
-        
-        .hero-description {
-            font-size: clamp(1rem, 2vw, 1.3rem);
-            margin-bottom: 3rem;
-            color: #cccccc;
-            max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
-            animation: slideInUp 1s ease-out 1s both;
-        }
-        
-        @keyframes slideInUp {
-            from { transform: translateY(50px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-        
-        /* Glassmorphism containers */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 2rem;
-            margin: 2rem 0;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-        
-        .glass-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-            transition: left 0.5s ease;
-        }
-        
-        .glass-card:hover::before {
-            left: 100%;
-        }
-        
-        .glass-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0, 245, 255, 0.2);
-            border-color: rgba(0, 245, 255, 0.3);
-        }
-        
-        /* Main content */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 2rem;
-        }
-        
-        .section {
-            padding: 4rem 0;
-            position: relative;
-        }
-        
-        .section-title {
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 700;
-            margin-bottom: 3rem;
-            text-align: center;
-            background: linear-gradient(135deg, #0f55d6, #ffffff);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        
-        /* Tool cards grid */
-        .tools-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 2rem;
-            margin: 3rem 0;
-            align-items: stretch; /* This ensures all cards have the same height */
-        }
-        
-        .tool-card {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 15px;
-            padding: 2rem;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.4s ease;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            height: 100%; /* Ensures all cards take full height of the grid row */
-        }
-        
-        .tool-card::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, #00f5ff, #ff0080);
-            transform: scaleX(0);
-            transition: transform 0.3s ease;
-        }
-        
-        .tool-card:hover::after {
-            transform: scaleX(1);
-        }
-        
-        .tool-card:hover {
-            transform: translateY(-5px) scale(1.02);
-            box-shadow: 0 15px 35px rgba(0, 245, 255, 0.15);
-            border-color: rgba(0, 245, 255, 0.2);
-        }
-        
-        .tool-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-            color: #00f5ff;
-        }
-        
-        .tool-badges {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-            flex-wrap: wrap;
-        }
-        
-        .badge {
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            text-decoration: none;
-            transition: all 0.3s ease;
-        }
-        
-        .badge-code {
-            background: linear-gradient(45deg, #4378BD, #5a9bd4);
-            color: white;
-        }
-        
-        .badge-web {
-            background: linear-gradient(45deg, #D55369, #e67e8a);
-            color: white;
-        }
-        
-        .badge-cite {
-            background: linear-gradient(45deg, #62B365, #7ac47d);
-            color: white;
-        }
-        
-        .badge:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        }
-        
-        /* Code blocks */
-        .citation-block {
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            padding: 1.5rem;
-            margin: 1rem 0;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9rem;
-            color: #e0e0e0;
-            position: relative;
-            overflow-x: auto;
-        }
-        
-        .citation-block::before {
-            content: 'BibTeX';
-            position: absolute;
-            top: 0.5rem;
-            right: 1rem;
-            font-size: 0.7rem;
-            color: #888;
-            font-weight: 500;
-        }
-        
-        /* Diagrams */
-        .diagram {
-            text-align: center;
-            margin: 2rem 0;
-            padding: 2rem;
-            background: rgba(255, 255, 255, 0.02);
-            border-radius: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        
-        .diagram img {
-            max-width: 100%;
-            height: auto;
-            filter: brightness(1.1) contrast(1.1);
-            border-radius: 10px;
-        }
-        
-        /* Card content structure for better alignment */
-        .tool-content {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .tool-description {
-            color: #cccccc;
-            line-height: 1.8;
-            flex-grow: 1; /* This pushes the button to the bottom */
-            margin-bottom: 1.5rem;
-        }
-        
-        /* 3D floating elements */
-        .floating-element {
-            position: absolute;
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(45deg, rgba(0, 245, 255, 0.1), rgba(255, 0, 128, 0.1));
-            border-radius: 50%;
-            animation: float3D 6s ease-in-out infinite;
-            z-index: 1;
-        }
-        
-        /* Responsive design */
-        @media (max-width: 768px) {
-            .tools-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .hero-title {
-                font-size: 3rem;
-            }
-            
-            .hero-title-container {
-                flex-direction: column;
-                gap: 1rem;
-            }
-            
-            .container {
-                padding: 0 1rem;
-            }
-            
-            .tool-card {
-                padding: 1.5rem;
-            }
-        }
-        
-        /* Scroll animations */
-        .fade-in {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.6s ease;
-        }
-        
-        .fade-in.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        
-        /* Navigation improvements */
-        .nav-indicator {
-            position: fixed;
-            top: 50%;
-            right: 2rem;
-            transform: translateY(-50%);
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        .learn-more-btn {
-            display: inline-block;
-            padding: 0.8rem 1.8rem;
-            font-size: 1rem;
-            font-weight: 600;
-            color: #fff;
-            background: linear-gradient(135deg, #0088ff, #ffffff00, #d6b5f6, #bef6cc);
-            background-size: 300% 300%;
-            border: none;
-            border-radius: 30px;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            animation: buttonGlow 3s ease-in-out infinite alternate;
-            transition: transform 0.3s ease;
-            position: relative;
-            overflow: hidden;
-            align-self: center;
-            text-decoration: none;
-            text-align: center;
-            margin-top: auto; /* This pushes the button to the bottom of the card */
-        }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
 
-        .learn-more-btn:hover {
-            transform: scale(1.08);
-            box-shadow: 0 0 25px rgba(0, 245, 255, 0.5);
-        }
-        
-        @keyframes buttonGlow {
-            0% {
-                background-position: 0% 50%;
-                box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
-            }
-            100% {
-                background-position: 100% 50%;
-                box-shadow: 0 0 40px rgba(255, 0, 128, 0.4);
-            }
-        }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
 
-        .top-nav {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            background: rgba(10, 10, 10, 0.6);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            z-index: 1000;
-            display: flex;
-            justify-content: center;
-            padding: 0.8rem 2rem;
-        }
+    /* Top navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .nav-logo:hover { color: var(--text); text-decoration: none; }
+    .nav-logo img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+    .nav-links { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .nav-links a { color: var(--text-muted); font-size: 0.95rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); text-decoration: none; }
 
-        .nav-container {
-            width: 100%;
-            max-width: 1200px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    /* Hero */
+    .hero {
+      padding: 5rem 0 4rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--hero-bg);
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      max-width: 760px;
+    }
+    .hero-description {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 760px;
+      margin-bottom: 1rem;
+    }
+    .hero-actions { margin-top: 2rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
 
-        .nav-logo {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #ffffff;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+    /* Hero: text on the left, layer diagram on the right */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+      gap: 3rem;
+      align-items: center;
+    }
 
-        .nav-logo-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            padding: 6px;
-            background: linear-gradient(1135deg, #ffffff, #ffffff);
-            box-shadow: 0 2px 12px var(--shadow-glow);
-            transition: all 0.3s ease;
-        }
+    /* Layered building-block diagram */
+    .stack { display: flex; flex-direction: column; gap: 0.5rem; }
+    .stack-caption {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+      text-align: center;
+    }
+    .layer {
+      --c: var(--accent);
+      display: grid;
+      grid-template-columns: 2.6rem 1fr;
+      align-items: stretch;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: none;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    a.layer:hover { text-decoration: none; color: var(--text); transform: translateX(3px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+    .layer-id {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--c);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .layer-body { padding: 0.65rem 0.9rem; }
+    .layer-name { font-weight: 600; font-size: 1rem; color: var(--c); }
+    .layer-role { font-size: 0.8rem; color: var(--text-muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.45rem; }
+    .chip {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--c);
+      color: var(--c);
+      background: var(--bg);
+    }
+    .layer-l4 { --c: var(--frameworks); }
+    .layer-l3 { --c: #2f9e8f; }
+    .layer-l2 { --c: var(--core); }
+    .layer-l1 { --c: #5f6b7a; }
+    @media (prefers-color-scheme: dark) {
+      .layer-l3 { --c: #4fc1b0; }
+      .layer-l1 { --c: #8d9aab; }
+    }
 
-        .nav-links {
-            list-style: none;
-            display: flex;
-            gap: 2rem;
-        }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .stack { max-width: 480px; }
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border: 1px solid var(--accent);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; text-decoration: none; }
+    .btn-secondary { background: transparent; color: var(--accent); }
+    .btn-secondary:hover { background: var(--accent-soft); text-decoration: none; }
 
-        .nav-links li a {
-            color: #ffffff;
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 1rem;
-            position: relative;
-        }
+    /* Sections */
+    .section { padding: 4rem 0; }
+    .section + .section { border-top: 1px solid var(--border); }
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.5rem;
+    }
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 48px;
+      height: 4px;
+      border-radius: 2px;
+      margin-top: 0.5rem;
+      background: var(--section-color, var(--accent));
+    }
+    #core { --section-color: var(--core); }
+    #frameworks { --section-color: var(--frameworks); }
+    #legacy { --section-color: var(--legacy); }
+    .section-lead { color: var(--text-muted); margin-bottom: 2rem; max-width: 760px; }
 
-        .nav-links li a::after {
-            content: '';
-            position: absolute;
-            bottom: -4px;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: linear-gradient(90deg, #00f5ff, #ff0080);
-            transition: width 0.3s ease;
-        }
+    /* Cards */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--section-color, var(--accent));
+      border-radius: 8px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+    .tool-card:hover {
+      border-color: var(--section-color, var(--accent));
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+    }
+    .tool-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--section-color, var(--text)); }
+    .tool-tagline { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+    .tool-badges { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 4px;
+      color: #ffffff;
+      background: var(--text-muted);
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+    .badge:hover { color: #ffffff; text-decoration: none; filter: brightness(1.1); transform: translateY(-1px); }
+    .badge-code { background: var(--badge-code); }
+    .badge-web  { background: var(--badge-web); }
+    .badge-cite { background: var(--badge-cite); }
+    .badge-pypi { background: var(--badge-pypi); }
+    .tool-description { color: var(--text-muted); font-size: 0.95rem; flex-grow: 1; margin-bottom: 1.25rem; }
+    .tool-description strong { color: var(--text); font-weight: 600; }
+    .learn-more { font-weight: 600; font-size: 0.95rem; align-self: flex-start; color: var(--section-color, var(--accent)); }
+    .learn-more:hover { color: var(--section-color, var(--accent)); }
 
-        .nav-links li a:hover::after {
-            width: 100%;
-        }
-    </style>
+    /* Card footer: "Learn more" on the left, GitHub stats on the right */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .repo-stats { display: flex; gap: 0.9rem; }
+    .repo-stats[hidden] { display: none; }
+    .repo-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .repo-stat svg { width: 15px; height: 15px; fill: currentColor; }
+    .repo-stat:hover { color: var(--section-color, var(--accent)); text-decoration: none; }
+    .repo-stat.stars svg { fill: #e3b341; }
 
+    /* Featured (RHAPSODY) card */
+    .tool-card.featured {
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 55%);
+    }
+
+    /* Legacy section */
+    .legacy { background: var(--bg-alt); }
+    .legacy-note {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--legacy);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1rem 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 3rem 0 2.5rem; }
+      .section { padding: 2.5rem 0; }
+      .tools-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-    <nav class="top-nav">
-        <div class="nav-container">
-            <a href="#hero" class="nav-logo">
-                <img src="assets/radical-logo-transparent.png" alt="RADICAL Cybertools Logo" class="nav-logo-icon" />
-                RADICAL Cybertools
-            </a>
-            <ul class="nav-links">
-                <li><a href="/publications/">Publications</a></li>
-                <li><a href="#core">Core Tools</a></li>
-                <li><a href="#frameworks">Frameworks</a></li>
-                <li><a href="#tutorials">Tutorials</a></li>
-            </ul>
+  <nav class="top-nav">
+    <div class="nav-container">
+      <a href="#hero" class="nav-logo">
+        <img src="assets/radical-logo-transparent.png" alt="RADICAL Cybertools logo">
+        RADICAL Cybertools
+      </a>
+      <ul class="nav-links">
+        <li><a href="#core">Core Tools</a></li>
+        <li><a href="#frameworks">Frameworks</a></li>
+        <li><a href="#legacy">Legacy Tools</a></li>
+        <li><a href="/publications/">Publications</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero" id="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+      <h1>RADICAL Cybertools</h1>
+      <p class="hero-subtitle">Promoting a Standards-Based, Abstraction-Driven Approach to High-Performance and Distributed Computing</p>
+      <p class="hero-description">
+        The RADICAL Cybertools (RCT) are a suite of software systems that facilitate the design and execution of complex scientific workflows on high-performance computing (HPC) platforms. RCT takes care of the hard parts of execution (acquiring resources, managing heterogeneous tasks, and scaling to leadership-class HPC platforms) so that researchers can focus on their science rather than low-level technical details.
+      </p>
+      <p class="hero-description">
+        At its core, RHAPSODY provides a unified runtime for heterogeneous AI and HPC workloads, while RADICAL-AsyncFlow provides abstractions for asynchronous and adaptive workflows. Domain-oriented frameworks such as ROSE, IMPRESS, and DeepDriveMD build on these capabilities for specific scientific areas.
+      </p>
+      <div class="hero-actions">
+        <a href="#core" class="btn btn-primary">Explore the tools</a>
+        <a href="main/" class="btn btn-secondary">Full overview &amp; citations</a>
+      </div>
+      </div>
+
+      <!-- RCT building blocks: L4 (top) to L1 (bottom) -->
+      <div class="stack" role="img" aria-label="RADICAL Cybertools layers: L4 frameworks on L3 AsyncFlow on L2 RHAPSODY on L1 HPC resources">
+        <div class="stack-caption">RCT building blocks</div>
+
+        <a class="layer layer-l4" href="#frameworks">
+          <span class="layer-id">L4</span>
+          <span class="layer-body">
+            <span class="layer-name">Frameworks</span>
+            <span class="layer-role">&nbsp;&middot; domain-oriented applications</span>
+            <span class="chips">
+              <span class="chip">ROSE</span>
+              <span class="chip">IMPRESS</span>
+              <span class="chip">DeepDriveMD</span>
+              <span class="chip">Workflow-MiniApp</span>
+            </span>
+          </span>
+        </a>
+
+        <a class="layer layer-l3" href="main/#radical-asyncflow">
+          <span class="layer-id">L3</span>
+          <span class="layer-body">
+            <span class="layer-name">RADICAL-AsyncFlow</span>
+            <span class="layer-role">&nbsp;&middot; asynchronous workflows</span>
+          </span>
+        </a>
+
+        <a class="layer layer-l2" href="main/#rhapsody">
+          <span class="layer-id">L2</span>
+          <span class="layer-body">
+            <span class="layer-name">RHAPSODY</span>
+            <span class="layer-role">&nbsp;&middot; AI-HPC runtime</span>
+          </span>
+        </a>
+
+        <div class="layer layer-l1">
+          <span class="layer-id">L1</span>
+          <span class="layer-body">
+            <span class="layer-name">HPC Resources</span>
+            <span class="layer-role">&nbsp;&middot; resource managers &amp; runtimes</span>
+            <span class="chips">
+              <span class="chip">Flux</span>
+              <span class="chip">DragonHPC</span>
+              <span class="chip">Slurm</span>
+            </span>
+          </span>
         </div>
-    </nav>
+      </div>
+    </div>
+  </header>
 
-    <div class="bg-animation"></div>
-    <div class="particles" id="particles"></div>
-    
-    <!-- Hero Section -->
-    <section class="hero" id="hero">
-        <div class="hero-content">
-            <div class="hero-title-container">
-                <h1 class="hero-title">RADICAL Cybertools</h1>
-            </div>
-            <p class="hero-subtitle">Promoting a Standards-Based, Abstraction-Driven Approach to High-Performance and Distributed Computing</p>
-            <p class="hero-description">
-                The RADICAL Cybertools (RCT) are a suite of software systems that facilitate the design and execution of complex scientific workflows on high-performance computing (HPC) platforms. RCT takes care of the hard parts of execution—acquiring resources, managing heterogeneous tasks, and scaling to leadership-class HPC platforms—so that researchers can focus on their science rather than low-level technical details.
-            </p>
+  <!-- Core Tools -->
+  <section class="section" id="core">
+    <div class="container">
+      <h2 class="section-title">Core Tools</h2>
+      <p class="section-lead">Runtime and workflow building blocks that can be used on their own or combined.</p>
+      <div class="tools-grid">
+
+        <!-- RHAPSODY -->
+        <div class="tool-card featured">
+          <h3 class="tool-title">RHAPSODY</h3>
+          <p class="tool-tagline">Runtime for Heterogeneous APplications, Service Orchestration and DYnamism</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/rhapsody" class="badge badge-code">GitHub</a>
+            <a href="https://radical-cybertools.github.io/rhapsody/" class="badge badge-web">Docs</a>
+            <a href="https://pypi.org/project/rhapsody-py/" class="badge badge-pypi">PyPI</a>
+          </div>
+          <p class="tool-description">
+            <strong>RHAPSODY</strong> is a unified runtime for executing AI and HPC workloads on supercomputing infrastructures. It combines traditional scientific computing tasks with AI inference behind a single async-first API, with pluggable execution backends for local machines, HPC clusters (Dragon), and distributed systems (Dask), and scales to thousands of tasks and nodes.
+          </p>
+          <a href="main/#rhapsody" class="learn-more">Learn more &rarr;</a>
         </div>
 
-        <div class="floating-element" style="bottom: 30%; left: 20%; animation-delay: 4s;"></div>
-    </section>
-
-    <!-- Core Tools Section -->
-    <section class="section" id="core">
-        <div class="container">
-            <h2 class="section-title fade-in">Core Tools</h2>
-            
-            <div class="tools-grid">
-                <!-- RADICAL-Pilot -->
-                <div class="tool-card fade-in">
-                    <div class="tool-content">
-                        <h3 class="tool-title">RADICAL-Pilot</h3>
-                        <div class="tool-badges">
-                            <a href="https://github.com/radical-cybertools/radical.pilot" class="badge badge-code">GitHub</a>
-                            <a href="https://radicalpilot.readthedocs.io" class="badge badge-web">Online</a>
-                            <a href="https://ieeexplore.ieee.org/document/9519521" class="badge badge-cite">Cite 2022</a>
-                        </div>
-                        <p class="tool-description">
-                            <strong>RADICAL-Pilot</strong> (RP) is a scalable and flexible Pilot-Job system that provides application-level resource management capabilities on HPC resources. RP interfaces to various low level resource managers like Slurm, PBS(Pro), and also to various task execution backends like Slurm, OpenMPI, MPICH, PRRTE, JSRUN, Flux, Dragon, and others.
-                        </p>
-                        <a href="main/#radical-pilot" class="learn-more-btn">Learn More</a>
-                    </div>
-                </div>
-
-                <!-- RADICAL-AsyncFlow -->
-                <div class="tool-card fade-in">
-                    <div class="tool-content">
-                        <h3 class="tool-title">RADICAL-AsyncFlow</h3>
-                        <div class="tool-badges">
-                            <a href="https://github.com/radical-cybertools/radical.asyncflow" class="badge badge-code">GitHub</a>
-                            <a href="https://radical-cybertools.github.io/radical.asyncflow" class="badge badge-web">Online</a>
-                        </div>
-                        <p class="tool-description">
-                            <strong>RADICAL-AsyncFlow</strong> (RAF) is an asynchronous scripting library for building high-performance, scalable workflows that run on HPC systems, clusters, and local machines. Designed for flexibility and speed, it allows users to compose complex workflows from async and sync tasks with clear dependencies, while ensuring efficient execution at any scale with different execution backends.
-                        </p>
-                        <a href="main/#radical-asyncflow" class="learn-more-btn">Learn More</a>
-                    </div>
-                </div>
-
-                <!-- RADICAL-EnTK -->
-                <div class="tool-card fade-in">
-                    <div class="tool-content">
-                        <h3 class="tool-title">RADICAL-EnTK</h3>
-                        <div class="tool-badges">
-                            <a href="https://github.com/radical-cybertools/radical.entk" class="badge badge-code">GitHub</a>
-                            <a href="https://radicalentk.readthedocs.io" class="badge badge-web">Online</a>
-                            <a href="https://ieeexplore.ieee.org/document/8425207" class="badge badge-cite">Cite 2018</a>
-                        </div>
-                        <p class="tool-description">
-                            <strong>RADICAL-EnTK</strong> (Ensemble Toolkit, EnTK) is a Python framework designed to simplify the development and execution of applications composed of many computational tasks, known as ensembles, on high-performance computing (HPC) systems. It provides high-level abstractions that separate the logical description of an application from the complexities of resource allocation and task scheduling.
-                        </p>
-                        <a href="main/#radical-entk" class="learn-more-btn">Learn More</a>
-                    </div>
-                </div>
-            </div>
+        <!-- RADICAL-AsyncFlow -->
+        <div class="tool-card">
+          <h3 class="tool-title">RADICAL-AsyncFlow</h3>
+          <p class="tool-tagline">Asynchronous workflow scripting</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/radical.asyncflow" class="badge badge-code">GitHub</a>
+            <a href="https://radical-cybertools.github.io/radical.asyncflow" class="badge badge-web">Docs</a>
+          </div>
+          <p class="tool-description">
+            <strong>RADICAL-AsyncFlow</strong> (RAF) is an asynchronous scripting library for building high-performance, scalable workflows that run on HPC systems, clusters, and local machines. It allows users to compose complex workflows from async and sync tasks with clear dependencies, while ensuring efficient execution at any scale with different execution backends.
+          </p>
+          <a href="main/#radical-asyncflow" class="learn-more">Learn more &rarr;</a>
         </div>
-    </section>
 
-    <!-- Frameworks Section -->
-    <section class="section" id="frameworks">
-        <div class="container">
-            <h2 class="section-title fade-in">Frameworks</h2>
+      </div>
+    </div>
+  </section>
 
-            <div class="tools-grid">
-                <!-- ROSE -->
-                <div class="tool-card fade-in">
-                    <div class="tool-content">
-                        <h3 class="tool-title">ROSE</h3>
-                        <div class="tool-badges">
-                            <a href="https://github.com/radical-cybertools/ROSE" class="badge badge-code">GitHub</a>
-                            <a href="https://radical-cybertools.github.io/ROSE" class="badge badge-web">Online</a>
-                        </div>
-                        <p class="tool-description">
-                            <strong>ROSE</strong>: RADICAL Orchestrator for Surrogate Exploration is a Python framework designed for concurrent and adaptive execution of ML learning workflows on high-performance computing (HPC) resources. It empowers scientists and engineers to develop active learning (AL) and reinforcement learning (RL) via a pre-defined Learning Policies for scientific discovery.
-                        </p>
-                        <a href="main/#rose" class="learn-more-btn">Learn More</a>
-                    </div>
-                </div>
+  <!-- Frameworks -->
+  <section class="section" id="frameworks">
+    <div class="container">
+      <h2 class="section-title">Frameworks</h2>
+      <p class="section-lead">Domain-oriented frameworks built on the RADICAL Cybertools.</p>
+      <div class="tools-grid">
 
-                <!-- IMPRESS -->
-                <div class="tool-card fade-in">
-                    <div class="tool-content">
-                        <h3 class="tool-title">IMPRESS</h3>
-                        <div class="tool-badges">
-                            <a href="https://github.com/radical-collaboration/IMPRESS" class="badge badge-code">GitHub</a>
-                            <a href="https://radical-project.github.io/impress" class="badge badge-web">Online</a>
-                            <a href="https://ieeexplore.ieee.org/document/11105916" class="badge badge-cite">Cite 2025</a>
-                        </div>
-                        <p class="tool-description">
-                            <strong>IMPRESS</strong>: Integrated Machine-learning for PRotEin Structures at Scale is a high-performance computational framework designed to enable the inverse design of proteins using advanced foundation models such as AlphaFold and ESM2. It leverages a closed-loop design process that integrates structure prediction, sequence optimization, and machine learning-based analysis.
-                        </p>
-                        <a href="main/#impress" class="learn-more-btn">Learn More</a>
-                    </div>
-                </div>
-
-                <!-- DeepDriveMD -->
-                <div class="tool-card fade-in">
-                    <div class="tool-content">
-                        <h3 class="tool-title">DeepDriveMD</h3>
-                        <div class="tool-badges">
-                            <a href="https://github.com/DeepDriveMD" class="badge badge-code">GitHub</a>
-                            <a href="https://deepdrivemd.github.io" class="badge badge-web">Online</a>
-                            <a href="https://ieeexplore.ieee.org/document/9820679" class="badge badge-cite">Cite 2022</a>
-                        </div>
-                        <p class="tool-description">
-                            <strong>DeepDriveMD</strong>: Deep-Learning Driven Adaptive Molecular Simulations (DDMD) is a Python framework for orchestrating AI-steered molecular dynamics (MD) simulations on HPC systems. The next generation of DDMD is built on ROSE, it enables concurrent ensembles of MD simulations and AI model training.
-                        </p>
-                        <a href="main/#deepdrivemd" class="learn-more-btn">Learn More</a>
-                    </div>
-                </div>
-
-                <!-- Workflow MiniApp -->
-                <div class="tool-card fade-in">
-                    <div class="tool-content">
-                        <h3 class="tool-title">Workflow-MiniApp</h3>
-                        <div class="tool-badges">
-                            <a href="https://github.com/radical-cybertools/workflow-mini-apps" class="badge badge-code">GitHub</a>
-                            <a href="https://www.computer.org/csdl/proceedings-article/ccgrid/2024/956600a465/20Shd1ncZ9K" class="badge badge-cite">Cite 2024</a>
-                        </div>
-                        <p class="tool-description">
-                            The <strong>Workflow MiniApp</strong> framework provides the environment to build compact, self-contained applications that emulate key aspects of larger scientific workflows, enabling researchers to explore, test, and optimize computational tasks without running the full-scale workflow. At the core is wfMiniAPI, an open-source Python and C++ library.
-                        </p>
-                         <a href="main/#workflow-miniapp" class="learn-more-btn">Learn More</a>
-                    </div>
-                </div>
-            </div>
+        <!-- ROSE -->
+        <div class="tool-card">
+          <h3 class="tool-title">ROSE</h3>
+          <p class="tool-tagline">RADICAL Orchestrator for Surrogate Exploration</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/ROSE" class="badge badge-code">GitHub</a>
+            <a href="https://radical-cybertools.github.io/ROSE" class="badge badge-web">Docs</a>
+          </div>
+          <p class="tool-description">
+            <strong>ROSE</strong> is a Python framework designed for concurrent and adaptive execution of ML learning workflows on HPC resources. It enables scientists and engineers to develop active learning (AL) and reinforcement learning (RL) workflows via pre-defined learning policies for scientific discovery.
+          </p>
+          <a href="main/#rose" class="learn-more">Learn more &rarr;</a>
         </div>
-    </section>
 
-    <script>
-        // Create floating particles
-        function createParticles() {
-            const particlesContainer = document.getElementById('particles');
-            const particleCount = 50;
-            
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = Math.random() * 100 + '%';
-                particle.style.animationDelay = Math.random() * 20 + 's';
-                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
-                particlesContainer.appendChild(particle);
-            }
-        }
-        
-        // Scroll animations
-        function handleScrollAnimations() {
-            const elements = document.querySelectorAll('.fade-in');
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('visible');
-                    }
-                });
-            }, { threshold: 0.1 });
-            
-            elements.forEach(el => observer.observe(el));
-        }
-        
-        // Mouse interaction effects
-        function setupMouseEffects() {
-            const toolCards = document.querySelectorAll('.tool-card');
-            
-            toolCards.forEach(card => {
-                card.addEventListener('mousemove', (e) => {
-                    const rect = card.getBoundingClientRect();
-                    const x = e.clientX - rect.left;
-                    const y = e.clientY - rect.top;
-                    
-                    const centerX = rect.width / 2;
-                    const centerY = rect.height / 2;
-                    
-                    const rotateX = (y - centerY) / centerY * 5;
-                    const rotateY = (centerX - x) / centerX * 5;
-                    
-                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
-                });
-                
-                card.addEventListener('mouseleave', () => {
-                    card.style.transform = '';
-                });
-            });
-        }
-        
-        document.addEventListener('DOMContentLoaded', () => {
-            createParticles();
-            handleScrollAnimations();
-            setupMouseEffects();
-        });
-    </script>
+        <!-- IMPRESS -->
+        <div class="tool-card">
+          <h3 class="tool-title">IMPRESS</h3>
+          <p class="tool-tagline">Integrated Machine-learning for PRotEin Structures at Scale</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-collaboration/IMPRESS" class="badge badge-code">GitHub</a>
+            <a href="https://radical-project.github.io/impress" class="badge badge-web">Docs</a>
+            <a href="https://ieeexplore.ieee.org/document/11105916" class="badge badge-cite">Cite 2025</a>
+          </div>
+          <p class="tool-description">
+            <strong>IMPRESS</strong> is a high-performance computational framework for the inverse design of proteins using foundation models such as AlphaFold and ESM2. It uses a closed-loop design process that integrates structure prediction, sequence optimization, and machine learning-based analysis.
+          </p>
+          <a href="main/#impress" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+        <!-- DeepDriveMD (GitHub link is the org; stats come from its main repo) -->
+        <div class="tool-card" data-repo="DeepDriveMD/DeepDriveMD-pipeline">
+          <h3 class="tool-title">DeepDriveMD</h3>
+          <p class="tool-tagline">Deep-Learning Driven Adaptive Molecular Simulations</p>
+          <div class="tool-badges">
+            <a href="https://github.com/DeepDriveMD" class="badge badge-code">GitHub</a>
+            <a href="https://deepdrivemd.github.io" class="badge badge-web">Docs</a>
+            <a href="https://ieeexplore.ieee.org/document/9820679" class="badge badge-cite">Cite 2022</a>
+          </div>
+          <p class="tool-description">
+            <strong>DeepDriveMD</strong> (DDMD) is a Python framework for orchestrating AI-steered molecular dynamics (MD) simulations on HPC systems. The next generation of DDMD is built on ROSE and enables concurrent ensembles of MD simulations and AI model training.
+          </p>
+          <a href="main/#deepdrivemd" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+        <!-- Workflow MiniApp -->
+        <div class="tool-card">
+          <h3 class="tool-title">Workflow-MiniApp</h3>
+          <p class="tool-tagline">Portable, tunable representations of scientific workflows</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/workflow-mini-apps" class="badge badge-code">GitHub</a>
+            <a href="https://www.computer.org/csdl/proceedings-article/ccgrid/2024/956600a465/20Shd1ncZ9K" class="badge badge-cite">Cite 2024</a>
+          </div>
+          <p class="tool-description">
+            The <strong>Workflow MiniApp</strong> framework provides the environment to build compact, self-contained applications that emulate key aspects of larger scientific workflows, enabling researchers to explore, test, and optimize computational tasks without running the full-scale workflow. At its core is wfMiniAPI, an open-source Python and C++ library.
+          </p>
+          <a href="main/#workflow-miniapp" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Legacy Tools -->
+  <section class="section legacy" id="legacy">
+    <div class="container">
+      <h2 class="section-title">Legacy Tools</h2>
+      <p class="section-lead">Established RADICAL Cybertools that remain available and documented, and continue to underpin many existing applications and frameworks.</p>
+      <div class="tools-grid">
+
+        <!-- RADICAL-Pilot -->
+        <div class="tool-card">
+          <span class="legacy-note">Legacy</span>
+          <h3 class="tool-title">RADICAL-Pilot</h3>
+          <p class="tool-tagline">Pilot-Job system for HPC</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/radical.pilot" class="badge badge-code">GitHub</a>
+            <a href="https://radicalpilot.readthedocs.io" class="badge badge-web">Docs</a>
+            <a href="https://ieeexplore.ieee.org/document/9519521" class="badge badge-cite">Cite 2022</a>
+          </div>
+          <p class="tool-description">
+            <strong>RADICAL-Pilot</strong> (RP) is a scalable and flexible Pilot-Job system that provides application-level resource management capabilities on HPC resources, interfacing with resource managers such as Slurm and PBS(Pro) and task execution backends such as MPICH, OpenMPI, PRRTE, Flux, and Dragon.
+          </p>
+          <a href="main/#radical-pilot" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+        <!-- RADICAL-EnTK -->
+        <div class="tool-card">
+          <span class="legacy-note">Legacy</span>
+          <h3 class="tool-title">RADICAL-EnTK</h3>
+          <p class="tool-tagline">Ensemble Toolkit</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/radical.entk" class="badge badge-code">GitHub</a>
+            <a href="https://radicalentk.readthedocs.io" class="badge badge-web">Docs</a>
+            <a href="https://ieeexplore.ieee.org/document/8425207" class="badge badge-cite">Cite 2018</a>
+          </div>
+          <p class="tool-description">
+            <strong>RADICAL-EnTK</strong> (Ensemble Toolkit) is a Python framework that simplifies the development and execution of ensemble applications on HPC systems, using Pipeline, Stage, and Task abstractions on top of RADICAL-Pilot.
+          </p>
+          <a href="main/#radical-entk" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+        <!-- RADICAL-SAGA -->
+        <div class="tool-card">
+          <span class="legacy-note">Legacy</span>
+          <h3 class="tool-title">RADICAL-SAGA</h3>
+          <p class="tool-tagline">Infrastructure access layer</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/radical.saga" class="badge badge-code">GitHub</a>
+            <a href="https://radicalsaga.readthedocs.io" class="badge badge-web">Docs</a>
+          </div>
+          <p class="tool-description">
+            <strong>RADICAL-SAGA</strong> is a standards-based (OGF SAGA) interface that provides a homogeneous programming interface to HPC queuing systems, Grid, and Cloud services through a flexible adaptor architecture.
+          </p>
+          <a href="main/#radical-saga" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      &copy; <a href="https://radical.rutgers.edu">RADICAL Research Group</a>, Rutgers University
+    </div>
+  </footer>
+  <script>
+    // Live GitHub stars / forks / watchers for each tool card.
+    // The repo comes from the card's data-repo attribute, or else from its GitHub badge.
+    // Results are cached in localStorage for 6 hours to stay well under GitHub's
+    // unauthenticated API limit (60 requests/hour per visitor IP).
+    (function () {
+      var CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+      var ICONS = {
+        stars: 'M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z',
+        forks: 'M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z',
+        watchers: 'M8 2c1.981 0 3.671.992 4.933 2.078 1.27 1.091 2.187 2.345 2.637 3.023a1.62 1.62 0 0 1 0 1.798c-.45.678-1.367 1.932-2.637 3.023C11.67 13.008 9.981 14 8 14c-1.981 0-3.671-.992-4.933-2.078C1.797 10.83.88 9.576.43 8.898a1.62 1.62 0 0 1 0-1.798c.45-.677 1.367-1.931 2.637-3.022C4.33 2.992 6.019 2 8 2ZM1.679 7.932a.12.12 0 0 0 0 .136c.411.622 1.241 1.75 2.366 2.717C5.176 11.758 6.527 12.5 8 12.5c1.473 0 2.825-.742 3.955-1.715 1.124-.967 1.954-2.096 2.366-2.717a.12.12 0 0 0 0-.136c-.412-.621-1.242-1.75-2.366-2.717C10.824 4.242 9.473 3.5 8 3.5c-1.473 0-2.825.742-3.955 1.715-1.124.967-1.954 2.096-2.366 2.717ZM8 10a2 2 0 1 1-.001-3.999A2 2 0 0 1 8 10Z'
+      };
+      var STATS = [
+        { key: 'stars',    field: 'stargazers_count',  label: 'Stars',    path: '/stargazers' },
+        { key: 'forks',    field: 'forks_count',       label: 'Forks',    path: '/forks' },
+        { key: 'watchers', field: 'subscribers_count', label: 'Watchers', path: '/watchers' }
+      ];
+
+      function fmt(n) {
+        return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n);
+      }
+
+      function repoFor(card) {
+        if (card.dataset.repo) return card.dataset.repo;
+        var a = card.querySelector('a.badge-code[href*="github.com/"]');
+        if (!a) return null;
+        var parts = new URL(a.href).pathname.split('/').filter(Boolean);
+        return parts.length >= 2 ? parts[0] + '/' + parts[1] : null;
+      }
+
+      function getRepo(repo) {
+        var key = 'rct-gh:' + repo;
+        try {
+          var cached = JSON.parse(localStorage.getItem(key));
+          if (cached && Date.now() - cached.t < CACHE_TTL_MS) return Promise.resolve(cached.d);
+        } catch (e) { /* ignore bad cache */ }
+        return fetch('https://api.github.com/repos/' + repo)
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (j) {
+            var d = {};
+            STATS.forEach(function (s) { d[s.field] = j[s.field]; });
+            try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+            return d;
+          });
+      }
+
+      document.querySelectorAll('.tool-card').forEach(function (card) {
+        var repo = repoFor(card);
+        var more = card.querySelector('.learn-more');
+        if (!repo || !more) return;
+
+        var footer = document.createElement('div');
+        footer.className = 'card-footer';
+        more.parentNode.insertBefore(footer, more);
+        footer.appendChild(more);
+
+        var stats = document.createElement('div');
+        stats.className = 'repo-stats';
+        stats.hidden = true;
+        footer.appendChild(stats);
+
+        getRepo(repo).then(function (d) {
+          STATS.forEach(function (s) {
+            if (typeof d[s.field] !== 'number') return;
+            var a = document.createElement('a');
+            a.className = 'repo-stat ' + s.key;
+            a.href = 'https://github.com/' + repo + s.path;
+            a.title = d[s.field] + ' ' + s.label + ' on GitHub';
+            a.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + ICONS[s.key] + '"></path></svg>';
+            a.appendChild(document.createTextNode(fmt(d[s.field])));
+            stats.appendChild(a);
+          });
+          stats.hidden = !stats.children.length;
+        }).catch(function () { /* GitHub unreachable or rate-limited: leave stats hidden */ });
+      });
+    })();
+  </script>
 </body>
 </html>

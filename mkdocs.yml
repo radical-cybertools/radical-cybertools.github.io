@@ -32,15 +32,15 @@ theme:
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
-      primary: teal
-      accent: pink
+      primary: blue grey
+      accent: teal
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
-      primary: teal
-      accent: pink
+      primary: blue grey
+      accent: teal
 
   highlightjs: true
   hljs_languages:
@@ -48,7 +48,7 @@ theme:
         - json
         - bash
   font:
-    text: 'Segoe UI'
+    text: Inter
     code: Roboto Mono
 
 # Plugins
