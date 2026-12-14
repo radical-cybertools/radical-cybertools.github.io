@@ -12,63 +12,92 @@ rather than low-level technical details. Its building-block approach means
 that each tool can be used on its own or combined with others, offering 
 flexibility across disciplines and use cases.
 
-At its core, RADICAL-Pilot provides a robust task runtime system for executing 
-diverse workloads. RADICAL-EnTK (Ensemble Toolkit) and RADICAL-AsyncFlow 
-provide effective abstractions for describing pipelines, ensembles, 
-asynchronous, and adaptive workflows. Domain-oriented frameworks, such as ROSE, 
-IMPRESS, and DeepDriveMD, extend these capabilities to specific scientific 
-areas, ranging from biomolecular simulations to drug discovery and materials 
-science. Together, the RCTs form a flexible ecosystem that empowers scientists 
-to develop scalable, asynchronous, adaptive, and data-driven workflows, 
-accelerating discovery across disciplines.
+At its core, RHAPSODY provides a unified runtime for executing heterogeneous 
+AI and HPC workloads, while RADICAL-AsyncFlow provides effective abstractions 
+for describing asynchronous and adaptive workflows. Domain-oriented 
+frameworks, such as ROSE, IMPRESS, and DeepDriveMD, extend these capabilities 
+to specific scientific areas, ranging from biomolecular simulations to drug 
+discovery and materials science. Together, the RCTs form a flexible ecosystem 
+that empowers scientists to develop scalable, asynchronous, adaptive, and 
+data-driven workflows, accelerating discovery across disciplines.
 
 * **Core tools**
-  * [RADICAL-Pilot](#radical-pilot)
-  * [RADICAL-AsyncFlow](#radical-asyncflow)
-  * [RADICAL-EnTK](#radical-entk) (Ensemble ToolKit)
+    * [RHAPSODY](#rhapsody) (Runtime for Heterogeneous APplications, Service Orchestration and DYnamism)
+    * [RADICAL-AsyncFlow](#radical-asyncflow)
 * **Frameworks**
-  * [ROSE](#rose) (RADICAL Optimal & Smart-Surrogate Explorer)
-  * [IMPRESS](#impress) (Integrated Machine-learning for PRotEin Structures at Scale)
-  * [DeepDriveMD](#deepdrivemd) (Deep-Learning Driven Adaptive Molecular Simulations)
-  * [Workflow-MiniApp](#workflow-miniapp)
+    * [ROSE](#rose) (RADICAL Orchestrator for Surrogate Exploration)
+    * [IMPRESS](#impress) (Integrated Machine-learning for PRotEin Structures at Scale)
+    * [DeepDriveMD](#deepdrivemd) (Deep-Learning Driven Adaptive Molecular Simulations)
+    * [Workflow-MiniApp](#workflow-miniapp)
+* **Legacy tools**
+    * [RADICAL-Pilot](#radical-pilot)
+    * [RADICAL-EnTK](#radical-entk) (Ensemble ToolKit)
+    * [RADICAL-SAGA](#radical-saga)
 
 ---
 
 ## Core tools
 
-### RADICAL-Pilot
-[![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/radical-cybertools/radical.pilot)
-[![Static Badge](https://img.shields.io/badge/Web-Online-D55369)](https://radicalpilot.readthedocs.io)
-[![Static Badge](https://img.shields.io/badge/Cite-2022-62B365)](https://ieeexplore.ieee.org/document/9519521)
+### RHAPSODY
+[![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/radical-cybertools/rhapsody)
+[![Static Badge](https://img.shields.io/badge/Web-Online-D55369)](https://radical-cybertools.github.io/rhapsody/)
+[![PyPI Version](https://img.shields.io/pypi/v/rhapsody-py.svg)](https://pypi.org/project/rhapsody-py/)
 
-**RADICAL-Pilot** (RP) is a scalable and flexible Pilot-Job system that 
-provides application-level resource management capabilities on HPC resources. 
-RP interfaces to various low level resource managers like Slurm, PBS(Pro), and 
-also to various task execution backends like Slurm, OpenMPI, MPICH, PRRTE, 
-JSRUN, Flux, Dragon, and others. Next to managing executable tasks, RP can also 
-run Python functions on the target resources if the execution backend supports 
-it (e.g., for RAPTOR, Dragon).
+**RHAPSODY** (Runtime for Heterogeneous APplications, Service Orchestration 
+and DYnamism) is a unified runtime for executing AI and HPC workloads on 
+supercomputing infrastructures. It integrates traditional scientific 
+computing with AI inference, enabling complex workflows that combine 
+simulation, analysis, and machine learning.
 
-RADICAL-Pilot uses pilots in order to achieve the scalable execution of large 
-numbers of tasks. A pilot is a job submitted to a machine in order to acquire 
-exclusive use of a number of compute nodes, or it is started on an already 
-acquired set of compute nodes. Once a pilot becomes active, application tasks 
-are scheduled and executed on the resources managed by the pilot(s). The pilot 
-can accommodate different scheduling policies and task launch mechanisms to 
-(a) cater to the heterogeneity of resources and tasks, and (b) ensure high 
-resource utilization for large numbers of tasks and managed compute nodes.
+RHAPSODY offers a single, async-first Python API for both compute tasks and 
+AI inference tasks. Workloads run on local machines, HPC clusters 
+([Dragon](https://dragonhpc.github.io/dragon/doc/_build/html/index.html)), or 
+distributed systems ([Dask](https://docs.dask.org/en/stable/)) through 
+pluggable execution backends, and scale to thousands of tasks and nodes. 
+RHAPSODY is designed to integrate with existing workflow tools such as 
+RADICAL-AsyncFlow and LangGraph/FlowGentic.
+
+```python
+import asyncio
+from rhapsody.api import Session, ComputeTask, AITask
+from rhapsody.backends import DragonExecutionBackend, DragonVllmInferenceBackend
+from rhapsody.backends.ai.config import ModelConfig
+
+async def main():
+    hpc_backend = await DragonExecutionBackend(name="hpc")
+    ai_backend = await DragonVllmInferenceBackend(
+        name="vllm", model=ModelConfig(model_name="HuggingFaceTB/SmolLM2-1.7B-Instruct", tp_size=1)
+    )
+
+    async with Session(backends=[hpc_backend, ai_backend]) as session:
+        simulation = ComputeTask(executable="./simulate",
+                                 arguments=["--config", "params.yaml"],
+                                 backend=hpc_backend.name)
+        analysis = AITask(prompt="Analyze the simulation results...",
+                          backend=ai_backend.name)
+
+        await session.submit_tasks([simulation, analysis])
+        print((await simulation)["stdout"])
+        print((await analysis)["response"])
+
+asyncio.run(main())
+```
+
+RHAPSODY is developed by the [RADICAL Research Group](https://radical.rutgers.edu/) 
+at Rutgers University in collaboration with 
+[Hewlett Packard Enterprise (HPE)](https://www.hpe.com/), who lead the DragonHPC 
+runtime integration. It is supported by the National Science Foundation (NSF) 
+under Award ID [2103986](https://www.nsf.gov/awardsearch/showAward?AWD_ID=2103986).
 
 #### Citation
 ```bibtex
-@article{radicalpilot2022,
-  author={Merzky, Andre and Turilli, Matteo and Titov, Mikhail and Al-Saadi, Aymen and Jha, Shantenu},
-  journal={IEEE Transactions on Parallel and Distributed Systems}, 
-  title={Design and Performance Characterization of RADICAL-Pilot on Leadership-Class Platforms}, 
-  year={2022},
-  volume={33},
-  number={4},
-  pages={818-829},
-  doi={10.1109/TPDS.2021.3105994}}
+@software{rhapsody2024,
+  title={RHAPSODY: Runtime for Heterogeneous Applications, Service Orchestration and Dynamism},
+  author={RADICAL Research Group, Rutgers University and Hewlett Packard Enterprise},
+  year={2024},
+  url={https://github.com/radical-cybertools/rhapsody},
+  version={0.1.0}
+}
 ```
 
 ### RADICAL-AsyncFlow
@@ -86,47 +115,6 @@ With a Pythonic API, RAF makes it simple to define modular workflow components,
 chain them together, and adapt dynamically as tasks complete. It supports 
 distributed and heterogeneous execution — from lightweight single-core jobs to 
 GPU-accelerated and MPI workloads — through a pluggable backend system.
-
-### RADICAL-EnTK
-[![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/radical-cybertools/radical.entk)
-[![Static Badge](https://img.shields.io/badge/Web-Online-D55369)](https://radicalentk.readthedocs.io)
-[![Static Badge](https://img.shields.io/badge/Cite-2018-62B365)](https://ieeexplore.ieee.org/document/8425207)
-
-**RADICAL-EnTK** (Ensemble Toolkit, EnTK) is a Python framework designed to 
-simplify the development and execution of applications composed of many 
-computational tasks, known as ensembles, on high-performance computing (HPC) 
-systems. It provides high-level abstractions that separate the logical 
-description of an application (what tasks to execute and when they should run) 
-from the complexities of resource allocation and task scheduling (where and 
-how tasks run). Built on top of RADICAL-Pilot, EnTK leverages a scalable, 
-pilot-based runtime system that supports fault tolerance, interoperability, 
-and efficient use of heterogeneous HPC platforms. 
-
-EnTK models applications through three key constructs: Tasks, Stages, and 
-Pipelines. Task encapsulates a computational unit of work, including its 
-executable, environment, and data dependencies. Tasks that can run 
-independently of one another are grouped into a Stage, allowing them to 
-execute concurrently. Stages are then organized into Pipelines, where each 
-Stage begins only after the previous one completes, thus expressing ordering 
-and dependency relationships. By combining these abstractions, EnTK enables 
-the creation of scalable, portable, and adaptive workflows that can be applied 
-to diverse scientific domains, including molecular dynamics, weather modeling, 
-and large-scale simulations.
-
-<div style="text-align: center;">
-  <img src="../assets/entk.svg" alt="drawing" width="750" />
-</div>
-
-#### Citation
-```bibtex
-@inproceedings{radicalentk2018,
-  author={Balasubramanian, Vivek and Turilli, Matteo and Hu, Weiming and Lefebvre, Matthieu and Lei, Wenjie and Modrak, Ryan and Cervone, Guido and Tromp, Jeroen and Jha, Shantenu},
-  booktitle={2018 IEEE International Parallel and Distributed Processing Symposium (IPDPS)}, 
-  title={Harnessing the Power of Many: Extensible Toolkit for Scalable Ensemble Applications}, 
-  year={2018},
-  pages={536-545},
-  doi={10.1109/IPDPS.2018.00063}}
-```
 
 ---
 
@@ -251,3 +239,99 @@ customizable and extendable, fostering community contributions and reuse.
   url={https://doi.ieeecomputersociety.org/10.1109/CCGrid59990.2024.00059},
   publisher={IEEE Computer Society}}
 ```
+
+---
+
+## Legacy tools
+
+The following tools are established parts of the RADICAL Cybertools that remain 
+available and documented. They continue to underpin many existing applications 
+and several of the frameworks above.
+
+### RADICAL-Pilot
+[![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/radical-cybertools/radical.pilot)
+[![Static Badge](https://img.shields.io/badge/Web-Online-D55369)](https://radicalpilot.readthedocs.io)
+[![Static Badge](https://img.shields.io/badge/Cite-2022-62B365)](https://ieeexplore.ieee.org/document/9519521)
+
+**RADICAL-Pilot** (RP) is a scalable and flexible Pilot-Job system that 
+provides application-level resource management capabilities on HPC resources. 
+RP interfaces to various low level resource managers like Slurm, PBS(Pro), and 
+also to various task execution backends like Slurm, OpenMPI, MPICH, PRRTE, 
+JSRUN, Flux, Dragon, and others. Next to managing executable tasks, RP can also 
+run Python functions on the target resources if the execution backend supports 
+it (e.g., for RAPTOR, Dragon).
+
+RADICAL-Pilot uses pilots in order to achieve the scalable execution of large 
+numbers of tasks. A pilot is a job submitted to a machine in order to acquire 
+exclusive use of a number of compute nodes, or it is started on an already 
+acquired set of compute nodes. Once a pilot becomes active, application tasks 
+are scheduled and executed on the resources managed by the pilot(s). The pilot 
+can accommodate different scheduling policies and task launch mechanisms to 
+(a) cater to the heterogeneity of resources and tasks, and (b) ensure high 
+resource utilization for large numbers of tasks and managed compute nodes.
+
+#### Citation
+```bibtex
+@article{radicalpilot2022,
+  author={Merzky, Andre and Turilli, Matteo and Titov, Mikhail and Al-Saadi, Aymen and Jha, Shantenu},
+  journal={IEEE Transactions on Parallel and Distributed Systems}, 
+  title={Design and Performance Characterization of RADICAL-Pilot on Leadership-Class Platforms}, 
+  year={2022},
+  volume={33},
+  number={4},
+  pages={818-829},
+  doi={10.1109/TPDS.2021.3105994}}
+```
+
+### RADICAL-EnTK
+[![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/radical-cybertools/radical.entk)
+[![Static Badge](https://img.shields.io/badge/Web-Online-D55369)](https://radicalentk.readthedocs.io)
+[![Static Badge](https://img.shields.io/badge/Cite-2018-62B365)](https://ieeexplore.ieee.org/document/8425207)
+
+**RADICAL-EnTK** (Ensemble Toolkit, EnTK) is a Python framework designed to 
+simplify the development and execution of applications composed of many 
+computational tasks, known as ensembles, on high-performance computing (HPC) 
+systems. It provides high-level abstractions that separate the logical 
+description of an application (what tasks to execute and when they should run) 
+from the complexities of resource allocation and task scheduling (where and 
+how tasks run). Built on top of RADICAL-Pilot, EnTK leverages a scalable, 
+pilot-based runtime system that supports fault tolerance, interoperability, 
+and efficient use of heterogeneous HPC platforms. 
+
+EnTK models applications through three key constructs: Tasks, Stages, and 
+Pipelines. Task encapsulates a computational unit of work, including its 
+executable, environment, and data dependencies. Tasks that can run 
+independently of one another are grouped into a Stage, allowing them to 
+execute concurrently. Stages are then organized into Pipelines, where each 
+Stage begins only after the previous one completes, thus expressing ordering 
+and dependency relationships. By combining these abstractions, EnTK enables 
+the creation of scalable, portable, and adaptive workflows that can be applied 
+to diverse scientific domains, including molecular dynamics, weather modeling, 
+and large-scale simulations.
+
+<div style="text-align: center;">
+  <img src="../assets/entk.svg" alt="drawing" width="750" />
+</div>
+
+#### Citation
+```bibtex
+@inproceedings{radicalentk2018,
+  author={Balasubramanian, Vivek and Turilli, Matteo and Hu, Weiming and Lefebvre, Matthieu and Lei, Wenjie and Modrak, Ryan and Cervone, Guido and Tromp, Jeroen and Jha, Shantenu},
+  booktitle={2018 IEEE International Parallel and Distributed Processing Symposium (IPDPS)}, 
+  title={Harnessing the Power of Many: Extensible Toolkit for Scalable Ensemble Applications}, 
+  year={2018},
+  pages={536-545},
+  doi={10.1109/IPDPS.2018.00063}}
+```
+
+### RADICAL-SAGA
+[![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/radical-cybertools/radical.saga)
+[![Static Badge](https://img.shields.io/badge/Web-Online-D55369)](https://radicalsaga.readthedocs.io)
+
+**RADICAL-SAGA** is the infrastructure access layer of the original RADICAL 
+Cybertools stack. It is a light-weight Python implementation of the OGF SAGA 
+standard and provides a homogeneous programming interface to the majority of 
+production HPC queuing systems, Grid, and Cloud services. A flexible adaptor 
+architecture binds API calls to the respective backends (e.g., SSH/GSISSH, 
+PBS/Torque, Slurm, Condor), with a focus on ease of use and simple user-space 
+deployment in heterogeneous distributed computing environments.
