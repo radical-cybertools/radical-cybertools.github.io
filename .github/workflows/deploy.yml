@@ -3,9 +3,10 @@ name: documentation
 on:
   push:
     branches:
-      - refactor/v2
+      - master
   schedule:
-    - cron: "0 0 1 * *"  # Run monthly, first day of the month at 00:00 UTC
+    - cron: "0 0 1 * *"  # Monthly, 1st of the month at 00:00 UTC (refreshes publications; runs on the default branch, master)
+  workflow_dispatch:     # Manual "Run workflow" button / `gh workflow run deploy.yml`
 
 permissions:
   contents: write

@@ -1,115 +1,178 @@
+"""
+Fetch publications for the website's Publications page from OpenAlex.
+
+Works are selected by OpenAlex *author ID* (not by a fuzzy name search), so
+nothing is lost to relevance ranking or result caps. Output is
+crossref_results.csv (name kept for compatibility with the deploy workflow),
+which generate_publications_md.py turns into docs/publications.md.
+
+Usage:
+    python scripts/fetch_publications.py --author "Shantenu Jha"
+    python scripts/fetch_publications.py --author "Shantenu Jha" --start-year 2020
+"""
+
 import argparse
+import csv
+import os
+import re
+import sys
+
 import requests
 from tabulate import tabulate
-import csv
 
-def filter_by_author(items, target_author):
-    target_lower = target_author.lower()
-    filtered = []
-    for item in items:
-        authors = item.get('author', [])
-        for a in authors:
-            full_name = f"{a.get('given','')} {a.get('family','')}".strip().lower()
-            if target_lower in full_name:
-                filtered.append(item)
-                break  # Found author, no need to check others
-    return filtered
+OPENALEX = "https://api.openalex.org"
 
-def remove_duplicates_by_title(items):
-    seen_titles = set()
-    unique_items = []
-    for item in items:
-        title = item.get('title', ['No title'])[0].strip().lower()
-        if title not in seen_titles:
-            unique_items.append(item)
-            seen_titles.add(title)
-    return unique_items
+# OpenAlex author records for Shantenu Jha (Rutgers). OpenAlex sometimes
+# splits one person into several records; list all of them here.
+DEFAULT_AUTHOR_IDS = ["A5038763846", "A5147773444"]
 
-def fetch_crossref(author, start_year=None, end_year=None, keyword=None, max_results=200):
-    if not author.strip():
-        raise ValueError("Author name is required.")
+# Papers and preprints only. Excluded: report, conference-abstract (e.g.
+# figshare posters/grant summaries), dataset, editorial, erratum,
+# book-review, paratext, other, ...
+INCLUDED_TYPES = {
+    "article",
+    "conference-paper",
+    "book-chapter",
+    "book",
+    "review",
+    "data-paper",
+    "software-paper",
+    "preprint",
+}
 
-    base_url = "https://api.crossref.org/works"
-    rows = 100  # max per page
-    offset = 0
-    results = []
+HEADERS = ["#", "Title", "Authors", "Year", "DOI", "Venue", "Date", "Type"]
 
-    while offset < max_results:
-        params = {
-            'query.author': author,
-            'rows': rows,
-            'offset': offset
-        }
 
-        filters = []
-        if start_year:
-            filters.append(f"from-pub-date:{start_year}-01-01")
-        if end_year:
-            filters.append(f"until-pub-date:{end_year}-12-31")
-        if filters:
-            params['filter'] = ','.join(filters)
+def fetch_openalex(author_ids, start_year=None, end_year=None):
+    """Return every work of the given OpenAlex authors (cursor paging, no cap)."""
+    filters = ["author.id:" + "|".join(author_ids)]
+    if start_year:
+        filters.append(f"from_publication_date:{start_year}-01-01")
+    if end_year:
+        filters.append(f"to_publication_date:{end_year}-12-31")
 
-        if keyword:
-            params['query'] = keyword
+    per_page = 200
+    params = {
+        "filter": ",".join(filters),
+        "sort": "publication_date:desc",
+        "per-page": per_page,
+        "select": "id,doi,title,publication_date,publication_year,type,"
+                  "authorships,primary_location",
+    }
+    # Optional: a free OpenAlex API key (https://openalex.org/settings/api)
+    # gives this script its own daily budget instead of the shared per-IP one.
+    api_key = os.environ.get("OPENALEX_API_KEY")
+    if api_key:
+        params["api_key"] = api_key
 
-        response = requests.get(base_url, params=params)
-        if response.status_code != 200:
-            print(f"Error: {response.status_code}")
+    session = requests.Session()
+    session.headers["User-Agent"] = "radical-cybertools-website/1.0"
+
+    # Basic page= paging (cursor paging needs an API key). Fine for <10k works.
+    works, page = [], 1
+    while True:
+        params["page"] = page
+        r = session.get(f"{OPENALEX}/works", params=params, timeout=60)
+        r.raise_for_status()
+        data = r.json()
+        works.extend(data["results"])
+        if len(data["results"]) < per_page or len(works) >= data["meta"]["count"]:
             break
+        page += 1
+    return works
 
-        items = response.json().get('message', {}).get('items', [])
-        if not items:
-            break
 
-        results.extend(items)
-        if len(items) < rows:
-            break
-        offset += rows
+def norm_title(title):
+    return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
 
-    return results[:max_results]
 
-def format_results(items):
+def select_works(works, author_name):
+    """Keep papers/preprints that list the author; drop duplicates and
+    preprints that have a published version."""
+    target = author_name.lower()
+    kept = []
+    for w in works:
+        if w.get("type") not in INCLUDED_TYPES or not w.get("title"):
+            continue
+        names = [(a.get("author") or {}).get("display_name", "") for a in w.get("authorships", [])]
+        if not any(target in n.lower() for n in names):
+            continue  # sanity check against mis-attributed records
+        kept.append(w)
+
+    # Published versions win over preprints with the same title.
+    published = {norm_title(w["title"]) for w in kept if w["type"] != "preprint"}
+    seen_titles, seen_dois, result = set(), set(), []
+    for w in kept:
+        t = norm_title(w["title"])
+        doi = (w.get("doi") or "").lower()
+        if w["type"] == "preprint" and t in published:
+            continue
+        if t in seen_titles or (doi and doi in seen_dois):
+            continue
+        seen_titles.add(t)
+        if doi:
+            seen_dois.add(doi)
+        result.append(w)
+    return result
+
+
+def venue_of(w):
+    source = (w.get("primary_location") or {}).get("source") or {}
+    return source.get("display_name") or ""
+
+
+def format_results(works):
     table = []
-    for i, item in enumerate(items, start=1):
-        title = item.get('title', ['No title'])[0]
-        authors = item.get('author', [])
-        author_names = ', '.join([f"{a.get('given', '')} {a.get('family', '')}".strip() for a in authors]) or "N/A"
-        pub_year = item.get('issued', {}).get('date-parts', [[None]])[0][0] or "N/A"
-        doi = item.get('DOI', 'N/A')
-        doi_link = f"https://doi.org/{doi}" if doi != 'N/A' else 'N/A'
-        table.append([i, title, author_names, pub_year, doi_link])
+    for i, w in enumerate(works, start=1):
+        authors = ", ".join(
+            (a.get("author") or {}).get("display_name", "") for a in w.get("authorships", [])
+        ) or "N/A"
+        doi = w.get("doi") or ""
+        # Link the DOI when there is one, else the OpenAlex landing page.
+        link = doi if doi else (w.get("primary_location") or {}).get("landing_page_url") or w["id"]
+        table.append([
+            i,
+            w["title"],
+            authors,
+            w.get("publication_year") or "N/A",
+            link,
+            venue_of(w),
+            w.get("publication_date") or "",
+            w.get("type") or "",
+        ])
     return table
 
+
 def print_results(table):
-    headers = ["#", "Title", "Authors", "Year", "DOI"]
-    print(tabulate(table, headers=headers, tablefmt="fancy_grid", maxcolwidths=[5, 50, 30, 6, 40]))
+    print(tabulate([row[:6] for row in table], headers=HEADERS[:6], tablefmt="simple",
+                   maxcolwidths=[4, 50, 30, 6, 40, 30]))
+
 
 def export_csv(table, filename="crossref_results.csv"):
-    headers = ["#", "Title", "Authors", "Year", "DOI"]
     with open(filename, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(headers)
+        writer.writerow(HEADERS)
         writer.writerows(table)
     print(f"Results saved to {filename}")
 
-# ---- Main ----
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Fetch publications and generate Markdown.")
-    parser.add_argument("--author", required=True, help="Author name")
+    parser = argparse.ArgumentParser(description="Fetch publications from OpenAlex.")
+    parser.add_argument("--author", required=True,
+                        help="Author display name; works must list this author")
+    parser.add_argument("--author-ids", nargs="+", default=DEFAULT_AUTHOR_IDS,
+                        help="OpenAlex author IDs (default: Shantenu Jha's records)")
     parser.add_argument("--start-year", type=int, default=None)
     parser.add_argument("--end-year", type=int, default=None)
-    parser.add_argument("--keyword", default=None)
-    parser.add_argument("--max-results", type=int, default=200)
-
     args = parser.parse_args()
 
-    items = fetch_crossref(args.author, args.start_year, args.end_year, args.keyword, args.max_results)
-    items = filter_by_author(items, args.author)
-    items = remove_duplicates_by_title(items)  # Remove duplicates
+    works = fetch_openalex(args.author_ids, args.start_year, args.end_year)
+    works = select_works(works, args.author)
 
-    if not items:
-        print("No results found.")
-    else:
-        table = format_results(items)
-        print_results(table)
-        export_csv(table)
+    if not works:
+        # Fail the build instead of publishing an empty page.
+        sys.exit("No publications found; refusing to write an empty list.")
+
+    table = format_results(works)
+    print_results(table)
+    export_csv(table)
