@@ -161,7 +161,6 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    a.layer:hover { text-decoration: none; color: var(--text); transform: translateX(3px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
     .layer-id {
       display: flex;
       align-items: center;
@@ -183,12 +182,20 @@
       border: 1px solid var(--c);
       color: var(--c);
       background: var(--bg);
+      transition: background 0.15s ease, color 0.15s ease;
     }
+    a.chip:hover, a.chip:focus-visible { background: var(--c); color: #ffffff; text-decoration: none; }
+    a.layer-name:hover { text-decoration: underline; }
+    .tool-title a { color: inherit; }
+    .tool-title a:hover { text-decoration: underline; }
+    .chip-static { border-style: dashed; }
+    .layer-l5 { --c: #c2477a; }
     .layer-l4 { --c: var(--frameworks); }
     .layer-l3 { --c: #2f9e8f; }
     .layer-l2 { --c: var(--core); }
     .layer-l1 { --c: #5f6b7a; }
     @media (prefers-color-scheme: dark) {
+      .layer-l5 { --c: #e57fa8; }
       .layer-l3 { --c: #4fc1b0; }
       .layer-l1 { --c: #8d9aab; }
     }
@@ -360,7 +367,7 @@
         The RADICAL Cybertools (RCT) are a suite of software systems that facilitate the design and execution of complex scientific workflows on high-performance computing (HPC) platforms. RCT takes care of the hard parts of execution (acquiring resources, managing heterogeneous tasks, and scaling to leadership-class HPC platforms) so that researchers can focus on their science rather than low-level technical details.
       </p>
       <p class="hero-description">
-        At its core, RHAPSODY provides a unified runtime for heterogeneous AI and HPC workloads, while RADICAL-AsyncFlow provides abstractions for asynchronous and adaptive workflows. Domain-oriented frameworks such as ROSE, IMPRESS, and DeepDriveMD build on these capabilities for specific scientific areas.
+        At its core, RHAPSODY provides a unified runtime for heterogeneous AI and HPC workloads, while RADICAL-AsyncFlow provides abstractions for asynchronous and adaptive workflows. Domain-oriented frameworks such as ROSE, IMPRESS, and DDSim build on these capabilities for specific scientific areas.
       </p>
       <div class="hero-actions">
         <a href="#core" class="btn btn-primary">Explore the tools</a>
@@ -369,38 +376,56 @@
       </div>
 
       <!-- RCT building blocks: L4 (top) to L1 (bottom) -->
-      <div class="stack" role="img" aria-label="RADICAL Cybertools layers: L4 frameworks on L3 AsyncFlow on L2 RHAPSODY on L1 HPC resources">
+      <div class="stack" role="group" aria-label="RADICAL Cybertools layers: L5 user applications on L4 frameworks on L3 asynchronous workflows (RADICAL-AsyncFlow) on L2 AI-HPC runtime (RHAPSODY) on L1 HPC resources">
         <div class="stack-caption">RCT building blocks</div>
 
-        <a class="layer layer-l4" href="#frameworks">
-          <span class="layer-id">L4</span>
+        <div class="layer layer-l5">
+          <span class="layer-id">L5</span>
           <span class="layer-body">
-            <span class="layer-name">Frameworks</span>
-            <span class="layer-role">&nbsp;&middot; domain-oriented applications</span>
+            <span class="layer-name">User Applications</span>
+            <span class="layer-role">&nbsp;&middot; scientific workflows &amp; campaigns</span>
             <span class="chips">
-              <span class="chip">ROSE</span>
-              <span class="chip">IMPRESS</span>
-              <span class="chip">DeepDriveMD</span>
-              <span class="chip">Workflow-MiniApp</span>
+              <span class="chip chip-static">Biomolecular simulation</span>
+              <span class="chip chip-static">Drug discovery</span>
+              <span class="chip chip-static">Protein design</span>
+              <span class="chip chip-static">Materials science</span>
             </span>
           </span>
-        </a>
+        </div>
 
-        <a class="layer layer-l3" href="main/#radical-asyncflow">
+        <div class="layer layer-l4">
+          <span class="layer-id">L4</span>
+          <span class="layer-body">
+            <a class="layer-name" href="#frameworks">Frameworks</a>
+            <span class="layer-role">&nbsp;&middot; domain-oriented applications</span>
+            <span class="chips">
+              <a class="chip" href="main/#rose">ROSE</a>
+              <a class="chip" href="main/#impress">IMPRESS</a>
+              <a class="chip" href="main/#ddsim">DDSim</a>
+              <a class="chip" href="main/#workflow-miniapp">Workflow-MiniApp</a>
+            </span>
+          </span>
+        </div>
+
+        <div class="layer layer-l3">
           <span class="layer-id">L3</span>
           <span class="layer-body">
-            <span class="layer-name">RADICAL-AsyncFlow</span>
-            <span class="layer-role">&nbsp;&middot; asynchronous workflows</span>
+            <a class="layer-name" href="#core">Asynchronous Workflows</a>
+            <span class="chips">
+              <a class="chip" href="main/#radical-asyncflow">RADICAL-AsyncFlow</a>
+            </span>
           </span>
-        </a>
+        </div>
 
-        <a class="layer layer-l2" href="main/#rhapsody">
+        <div class="layer layer-l2">
           <span class="layer-id">L2</span>
           <span class="layer-body">
-            <span class="layer-name">RHAPSODY</span>
-            <span class="layer-role">&nbsp;&middot; AI-HPC runtime</span>
+            <a class="layer-name" href="#core">AI-HPC Runtime</a>
+            <span class="chips">
+              <a class="chip" href="main/#rhapsody">RHAPSODY</a>
+            </span>
           </span>
-        </a>
+        </div>
 
         <div class="layer layer-l1">
           <span class="layer-id">L1</span>
@@ -408,9 +433,9 @@
             <span class="layer-name">HPC Resources</span>
             <span class="layer-role">&nbsp;&middot; resource managers &amp; runtimes</span>
             <span class="chips">
-              <span class="chip">Flux</span>
-              <span class="chip">DragonHPC</span>
-              <span class="chip">Slurm</span>
+              <a class="chip" href="https://flux-framework.org" target="_blank" rel="noopener">Flux</a>
+              <a class="chip" href="https://github.com/DragonHPC/dragon" target="_blank" rel="noopener">DragonHPC</a>
+              <a class="chip" href="https://slurm.schedmd.com" target="_blank" rel="noopener">Slurm</a>
             </span>
           </span>
         </div>
@@ -427,7 +452,7 @@
 
         <!-- RHAPSODY -->
         <div class="tool-card featured">
-          <h3 class="tool-title">RHAPSODY</h3>
+          <h3 class="tool-title"><a href="main/#rhapsody">RHAPSODY</a></h3>
           <p class="tool-tagline">Runtime for Heterogeneous APplications, Service Orchestration and DYnamism</p>
           <div class="tool-badges">
             <a href="https://github.com/radical-cybertools/rhapsody" class="badge badge-code">GitHub</a>
@@ -442,7 +467,7 @@
 
         <!-- RADICAL-AsyncFlow -->
         <div class="tool-card">
-          <h3 class="tool-title">RADICAL-AsyncFlow</h3>
+          <h3 class="tool-title"><a href="main/#radical-asyncflow">RADICAL-AsyncFlow</a></h3>
           <p class="tool-tagline">Asynchronous workflow scripting</p>
           <div class="tool-badges">
             <a href="https://github.com/radical-cybertools/radical.asyncflow" class="badge badge-code">GitHub</a>
@@ -467,7 +492,7 @@
 
         <!-- ROSE -->
         <div class="tool-card">
-          <h3 class="tool-title">ROSE</h3>
+          <h3 class="tool-title"><a href="main/#rose">ROSE</a></h3>
           <p class="tool-tagline">RADICAL Orchestrator for Surrogate Exploration</p>
           <div class="tool-badges">
             <a href="https://github.com/radical-cybertools/ROSE" class="badge badge-code">GitHub</a>
@@ -481,7 +506,7 @@
 
         <!-- IMPRESS -->
         <div class="tool-card">
-          <h3 class="tool-title">IMPRESS</h3>
+          <h3 class="tool-title"><a href="main/#impress">IMPRESS</a></h3>
           <p class="tool-tagline">Integrated Machine-learning for PRotEin Structures at Scale</p>
           <div class="tool-badges">
             <a href="https://github.com/radical-collaboration/IMPRESS" class="badge badge-code">GitHub</a>
@@ -494,24 +519,23 @@
           <a href="main/#impress" class="learn-more">Learn more &rarr;</a>
         </div>
 
-        <!-- DeepDriveMD (GitHub link is the org; stats come from its main repo) -->
-        <div class="tool-card" data-repo="DeepDriveMD/DeepDriveMD-pipeline">
-          <h3 class="tool-title">DeepDriveMD</h3>
-          <p class="tool-tagline">Deep-Learning Driven Adaptive Molecular Simulations</p>
+        <!-- DDSim -->
+        <div class="tool-card" data-repo="radical-collaboration/DeepDriveSim">
+          <h3 class="tool-title"><a href="main/#ddsim">DDSim</a></h3>
+          <p class="tool-tagline">Deep Learning-Driven Adaptive Simulations</p>
           <div class="tool-badges">
-            <a href="https://github.com/DeepDriveMD" class="badge badge-code">GitHub</a>
-            <a href="https://deepdrivemd.github.io" class="badge badge-web">Docs</a>
-            <a href="https://ieeexplore.ieee.org/document/9820679" class="badge badge-cite">Cite 2022</a>
+            <a href="https://github.com/radical-collaboration/DeepDriveSim" class="badge badge-code">GitHub</a>
+            <a href="https://radical-collaboration.github.io/DeepDriveSim/" class="badge badge-web">Docs</a>
           </div>
           <p class="tool-description">
-            <strong>DeepDriveMD</strong> (DDMD) is a Python framework for orchestrating AI-steered molecular dynamics (MD) simulations on HPC systems. The next generation of DDMD is built on ROSE and enables concurrent ensembles of MD simulations and AI model training.
+            <strong>DDSim</strong> (DeepDriveSim) implements AI-steered ensemble simulation workflows, in which deep learning models guide and optimize simulations in real time. Built on ROSE and RADICAL-AsyncFlow, it runs an active-learning loop of simulation, training, prediction, and re-submission on local, RHAPSODY, or Dragon backends.
           </p>
-          <a href="main/#deepdrivemd" class="learn-more">Learn more &rarr;</a>
+          <a href="main/#ddsim" class="learn-more">Learn more &rarr;</a>
         </div>
 
         <!-- Workflow MiniApp -->
         <div class="tool-card">
-          <h3 class="tool-title">Workflow-MiniApp</h3>
+          <h3 class="tool-title"><a href="main/#workflow-miniapp">Workflow-MiniApp</a></h3>
           <p class="tool-tagline">Portable, tunable representations of scientific workflows</p>
           <div class="tool-badges">
             <a href="https://github.com/radical-cybertools/workflow-mini-apps" class="badge badge-code">GitHub</a>
@@ -537,7 +561,7 @@
         <!-- RADICAL-Pilot -->
         <div class="tool-card">
           <span class="legacy-note">Legacy</span>
-          <h3 class="tool-title">RADICAL-Pilot</h3>
+          <h3 class="tool-title"><a href="main/#radical-pilot">RADICAL-Pilot</a></h3>
           <p class="tool-tagline">Pilot-Job system for HPC</p>
           <div class="tool-badges">
             <a href="https://github.com/radical-cybertools/radical.pilot" class="badge badge-code">GitHub</a>
@@ -553,7 +577,7 @@
         <!-- RADICAL-EnTK -->
         <div class="tool-card">
           <span class="legacy-note">Legacy</span>
-          <h3 class="tool-title">RADICAL-EnTK</h3>
+          <h3 class="tool-title"><a href="main/#radical-entk">RADICAL-EnTK</a></h3>
           <p class="tool-tagline">Ensemble Toolkit</p>
           <div class="tool-badges">
             <a href="https://github.com/radical-cybertools/radical.entk" class="badge badge-code">GitHub</a>
@@ -569,7 +593,7 @@
         <!-- RADICAL-SAGA -->
         <div class="tool-card">
           <span class="legacy-note">Legacy</span>
-          <h3 class="tool-title">RADICAL-SAGA</h3>
+          <h3 class="tool-title"><a href="main/#radical-saga">RADICAL-SAGA</a></h3>
           <p class="tool-tagline">Infrastructure access layer</p>
           <div class="tool-badges">
             <a href="https://github.com/radical-cybertools/radical.saga" class="badge badge-code">GitHub</a>
@@ -579,6 +603,23 @@
             <strong>RADICAL-SAGA</strong> is a standards-based (OGF SAGA) interface that provides a homogeneous programming interface to HPC queuing systems, Grid, and Cloud services through a flexible adaptor architecture.
           </p>
           <a href="main/#radical-saga" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+
+        <!-- DeepDriveMD (GitHub link is the org; stats come from its main repo) -->
+        <div class="tool-card" data-repo="DeepDriveMD/DeepDriveMD-pipeline">
+          <span class="legacy-note">Legacy</span>
+          <h3 class="tool-title"><a href="main/#deepdrivemd">DeepDriveMD</a></h3>
+          <p class="tool-tagline">Deep-Learning Driven Adaptive Molecular Simulations</p>
+          <div class="tool-badges">
+            <a href="https://github.com/DeepDriveMD" class="badge badge-code">GitHub</a>
+            <a href="https://deepdrivemd.github.io" class="badge badge-web">Docs</a>
+            <a href="https://ieeexplore.ieee.org/document/9820679" class="badge badge-cite">Cite 2022</a>
+          </div>
+          <p class="tool-description">
+            <strong>DeepDriveMD</strong> (DDMD) is a Python framework for orchestrating AI-steered molecular dynamics (MD) simulations on HPC systems. Superseded by <a href="#frameworks">DDSim</a>, built on ROSE and RADICAL-AsyncFlow.
+          </p>
+          <a href="main/#deepdrivemd" class="learn-more">Learn more &rarr;</a>
         </div>
 
       </div>
