@@ -1,0 +1,105 @@
+/*
+ * RADICAL Cybertools — site theme overrides for MkDocs Material.
+ * Clean, academic look: one muted accent, solid headings, no animations.
+ * Fonts are set in mkdocs.yml (theme.font).
+ */
+
+/* Light scheme */
+[data-md-color-scheme="default"] {
+    --md-primary-fg-color:        #2b6cb0;  /* header: RADICAL blue */
+    --md-primary-fg-color--light: #4a86c7;
+    --md-primary-fg-color--dark:  #1f5591;
+    --md-accent-fg-color:         #7c4dbc;  /* hover / active: purple */
+    --md-typeset-a-color:         #2b6cb0;
+    --md-default-bg-color:        #ffffff;
+    --rct-border:                 #e1e5ea;
+    --rct-surface:                #f6f8fa;
+}
+
+/* Dark scheme */
+[data-md-color-scheme="slate"] {
+    --md-hue: 220;
+    --md-default-bg-color:        #161b26;
+    --md-primary-fg-color:        #1f3a5f;
+    --md-primary-fg-color--light: #2b4c78;
+    --md-primary-fg-color--dark:  #172c48;
+    --md-accent-fg-color:         #b392e6;
+    --md-typeset-a-color:         #6aa9ec;
+    --rct-border:                 #2c343d;
+    --rct-surface:                #1c2229;
+}
+
+/* Header: logo on a white disc so it reads on the dark header */
+.md-header__button.md-logo img {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #ffffff;
+    padding: 3px;
+}
+
+/* Typography */
+.md-typeset h1 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--md-default-fg-color);
+}
+
+.md-typeset h2 {
+    font-weight: 600;
+    margin-top: 2.5rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 3px solid transparent;
+    border-image: linear-gradient(90deg, #4378BD, #D55369 50%, #62B365) 1;
+}
+
+.md-typeset h3 {
+    font-weight: 600;
+    color: var(--md-typeset-a-color);
+}
+
+.md-typeset p {
+    line-height: 1.7;
+}
+
+/* Links */
+.md-typeset a {
+    text-decoration: none;
+}
+
+.md-typeset a:hover {
+    text-decoration: underline;
+}
+
+/* Badges (shields.io images inside links) shouldn't get underlines */
+.md-typeset a:hover > img {
+    opacity: 0.85;
+}
+
+/* Code */
+.md-typeset pre > code {
+    border: 1px solid var(--rct-border);
+    border-radius: 6px;
+}
+
+/* Tables */
+.md-typeset table:not([class]) {
+    border: 1px solid var(--rct-border);
+    border-radius: 6px;
+}
+
+.md-typeset table:not([class]) th {
+    background: var(--rct-surface);
+    color: var(--md-default-fg-color);
+}
+
+/* Horizontal rules between sections */
+.md-typeset hr {
+    border-bottom: 1px solid var(--rct-border);
+    margin: 2.5rem 0;
+}
+
+/* The only nav tab is "Home", so the tab bar is just an empty band: hide it */
+.md-tabs {
+    display: none;
+}

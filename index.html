@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>RADICAL Cybertools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f7f9fc;
+      --surface: #ffffff;
+      --border: #e3e8ef;
+      --text: #1f2933;
+      --text-muted: #52606d;
+      --accent: #2b6cb0;
+      --accent-hover: #1f5591;
+      --accent-soft: #e8f1fb;
+      /* Section colours */
+      --core: #2b6cb0;
+      --frameworks: #7c4dbc;
+      --legacy: #c27c0e;
+      /* Badge colours (from the original site) */
+      --badge-code: #4378BD;
+      --badge-web: #D55369;
+      --badge-cite: #62B365;
+      --badge-pypi: #E08A3C;
+      --hero-bg: linear-gradient(120deg, #e8f1fb 0%, #f3ecfb 50%, #eaf7ef 100%);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161b26;
+        --bg-alt: #1b2230;
+        --surface: #1f2736;
+        --border: #2e3a4d;
+        --text: #e8ecf2;
+        --text-muted: #a9b4c2;
+        --accent: #6aa9ec;
+        --accent-hover: #90c0f2;
+        --accent-soft: #233650;
+        --core: #6aa9ec;
+        --frameworks: #b392e6;
+        --legacy: #e6a94a;
+        --hero-bg: linear-gradient(120deg, #1c2a40 0%, #2a2340 50%, #1c3330 100%);
+      }
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* Top navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .nav-logo:hover { color: var(--text); text-decoration: none; }
+    .nav-logo img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+    .nav-links { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .nav-links a { color: var(--text-muted); font-size: 0.95rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 5rem 0 4rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--hero-bg);
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      max-width: 760px;
+    }
+    .hero-description {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 760px;
+      margin-bottom: 1rem;
+    }
+    .hero-actions { margin-top: 2rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+    /* Hero: text on the left, layer diagram on the right */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+      gap: 3rem;
+      align-items: center;
+    }
+
+    /* Layered building-block diagram */
+    .stack { display: flex; flex-direction: column; gap: 0.5rem; }
+    .stack-caption {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+      text-align: center;
+    }
+    .layer {
+      --c: var(--accent);
+      display: grid;
+      grid-template-columns: 2.6rem 1fr;
+      align-items: stretch;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: none;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .layer-id {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--c);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .layer-body { padding: 0.65rem 0.9rem; }
+    .layer-name { font-weight: 600; font-size: 1rem; color: var(--c); }
+    .layer-role { font-size: 0.8rem; color: var(--text-muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.45rem; }
+    .chip {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--c);
+      color: var(--c);
+      background: var(--bg);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    a.chip:hover, a.chip:focus-visible { background: var(--c); color: #ffffff; text-decoration: none; }
+    a.layer-name:hover { text-decoration: underline; }
+    .tool-title a { color: inherit; }
+    .tool-title a:hover { text-decoration: underline; }
+    .chip-static { border-style: dashed; }
+    .layer-l5 { --c: #c2477a; }
+    .layer-l4 { --c: var(--frameworks); }
+    .layer-l3 { --c: #2f9e8f; }
+    .layer-l2 { --c: var(--core); }
+    .layer-l1 { --c: #5f6b7a; }
+    @media (prefers-color-scheme: dark) {
+      .layer-l5 { --c: #e57fa8; }
+      .layer-l3 { --c: #4fc1b0; }
+      .layer-l1 { --c: #8d9aab; }
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .stack { max-width: 480px; }
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border: 1px solid var(--accent);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; text-decoration: none; }
+    .btn-secondary { background: transparent; color: var(--accent); }
+    .btn-secondary:hover { background: var(--accent-soft); text-decoration: none; }
+
+    /* Sections */
+    .section { padding: 4rem 0; }
+    .section + .section { border-top: 1px solid var(--border); }
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.5rem;
+    }
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 48px;
+      height: 4px;
+      border-radius: 2px;
+      margin-top: 0.5rem;
+      background: var(--section-color, var(--accent));
+    }
+    #core { --section-color: var(--core); }
+    #frameworks { --section-color: var(--frameworks); }
+    #legacy { --section-color: var(--legacy); }
+    .section-lead { color: var(--text-muted); margin-bottom: 2rem; max-width: 760px; }
+
+    /* Cards */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--section-color, var(--accent));
+      border-radius: 8px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+    .tool-card:hover {
+      border-color: var(--section-color, var(--accent));
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+    }
+    .tool-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--section-color, var(--text)); }
+    .tool-tagline { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+    .tool-badges { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 4px;
+      color: #ffffff;
+      background: var(--text-muted);
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+    .badge:hover { color: #ffffff; text-decoration: none; filter: brightness(1.1); transform: translateY(-1px); }
+    .badge-code { background: var(--badge-code); }
+    .badge-web  { background: var(--badge-web); }
+    .badge-cite { background: var(--badge-cite); }
+    .badge-pypi { background: var(--badge-pypi); }
+    .tool-description { color: var(--text-muted); font-size: 0.95rem; flex-grow: 1; margin-bottom: 1.25rem; }
+    .tool-description strong { color: var(--text); font-weight: 600; }
+    .learn-more { font-weight: 600; font-size: 0.95rem; align-self: flex-start; color: var(--section-color, var(--accent)); }
+    .learn-more:hover { color: var(--section-color, var(--accent)); }
+
+    /* Card footer: "Learn more" on the left, GitHub stats on the right */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .repo-stats { display: flex; gap: 0.9rem; }
+    .repo-stats[hidden] { display: none; }
+    .repo-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .repo-stat svg { width: 15px; height: 15px; fill: currentColor; }
+    .repo-stat:hover { color: var(--section-color, var(--accent)); text-decoration: none; }
+    .repo-stat.stars svg { fill: #e3b341; }
+
+    /* Featured (RHAPSODY) card */
+    .tool-card.featured {
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 55%);
+    }
+
+    /* Legacy section */
+    .legacy { background: var(--bg-alt); }
+    .legacy-note {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--legacy);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1rem 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 3rem 0 2.5rem; }
+      .section { padding: 2.5rem 0; }
+      .tools-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="nav-container">
+      <a href="#hero" class="nav-logo">
+        <img src="assets/radical-logo-transparent.png" alt="RADICAL Cybertools logo">
+        RADICAL Cybertools
+      </a>
+      <ul class="nav-links">
+        <li><a href="#core">Core Tools</a></li>
+        <li><a href="#frameworks">Frameworks</a></li>
+        <li><a href="#legacy">Legacy Tools</a></li>
+        <li><a href="/publications/">Publications</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero" id="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+      <h1>RADICAL Cybertools</h1>
+      <p class="hero-subtitle">Promoting a Standards-Based, Abstraction-Driven Approach to High-Performance and Distributed Computing</p>
+      <p class="hero-description">
+        The RADICAL Cybertools (RCT) are a suite of software systems that facilitate the design and execution of complex scientific workflows on high-performance computing (HPC) platforms. RCT takes care of the hard parts of execution (acquiring resources, managing heterogeneous tasks, and scaling to leadership-class HPC platforms) so that researchers can focus on their science rather than low-level technical details.
+      </p>
+      <p class="hero-description">
+        At its core, RHAPSODY provides a unified runtime for heterogeneous AI and HPC workloads, while RADICAL-AsyncFlow provides abstractions for asynchronous and adaptive workflows. Domain-oriented frameworks such as ROSE, IMPRESS, and DDSim build on these capabilities for specific scientific areas.
+      </p>
+      <div class="hero-actions">
+        <a href="#core" class="btn btn-primary">Explore the tools</a>
+        <a href="main/" class="btn btn-secondary">Full overview &amp; citations</a>
+      </div>
+      </div>
+
+      <!-- RCT building blocks: L4 (top) to L1 (bottom) -->
+      <div class="stack" role="group" aria-label="RADICAL Cybertools layers: L5 user applications on L4 frameworks on L3 asynchronous workflows (RADICAL-AsyncFlow) on L2 AI-HPC runtime (RHAPSODY) on L1 HPC resources">
+        <div class="stack-caption">RCT building blocks</div>
+
+        <div class="layer layer-l5">
+          <span class="layer-id">L5</span>
+          <span class="layer-body">
+            <span class="layer-name">User Applications</span>
+            <span class="layer-role">&nbsp;&middot; scientific workflows &amp; campaigns</span>
+            <span class="chips">
+              <span class="chip chip-static">Biomolecular simulation</span>
+              <span class="chip chip-static">Drug discovery</span>
+              <span class="chip chip-static">Protein design</span>
+              <span class="chip chip-static">Materials science</span>
+            </span>
+          </span>
+        </div>
+
+        <div class="layer layer-l4">
+          <span class="layer-id">L4</span>
+          <span class="layer-body">
+            <a class="layer-name" href="#frameworks">Frameworks</a>
+            <span class="layer-role">&nbsp;&middot; domain-oriented applications</span>
+            <span class="chips">
+              <a class="chip" href="main/#rose">ROSE</a>
+              <a class="chip" href="main/#impress">IMPRESS</a>
+              <a class="chip" href="main/#ddsim">DDSim</a>
+              <a class="chip" href="main/#workflow-miniapp">Workflow-MiniApp</a>
+            </span>
+          </span>
+        </div>
+
+        <div class="layer layer-l3">
+          <span class="layer-id">L3</span>
+          <span class="layer-body">
+            <a class="layer-name" href="#core">Asynchronous Workflows</a>
+            <span class="chips">
+              <a class="chip" href="main/#radical-asyncflow">RADICAL-AsyncFlow</a>
+            </span>
+          </span>
+        </div>
+
+        <div class="layer layer-l2">
+          <span class="layer-id">L2</span>
+          <span class="layer-body">
+            <a class="layer-name" href="#core">AI-HPC Runtime</a>
+            <span class="chips">
+              <a class="chip" href="main/#rhapsody">RHAPSODY</a>
+            </span>
+          </span>
+        </div>
+
+        <div class="layer layer-l1">
+          <span class="layer-id">L1</span>
+          <span class="layer-body">
+            <span class="layer-name">HPC Resources</span>
+            <span class="layer-role">&nbsp;&middot; resource managers &amp; runtimes</span>
+            <span class="chips">
+              <a class="chip" href="https://flux-framework.org" target="_blank" rel="noopener">Flux</a>
+              <a class="chip" href="https://github.com/DragonHPC/dragon" target="_blank" rel="noopener">DragonHPC</a>
+              <a class="chip" href="https://slurm.schedmd.com" target="_blank" rel="noopener">Slurm</a>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Core Tools -->
+  <section class="section" id="core">
+    <div class="container">
+      <h2 class="section-title">Core Tools</h2>
+      <p class="section-lead">Runtime and workflow building blocks that can be used on their own or combined.</p>
+      <div class="tools-grid">
+
+        <!-- RHAPSODY -->
+        <div class="tool-card featured">
+          <h3 class="tool-title"><a href="main/#rhapsody">RHAPSODY</a></h3>
+          <p class="tool-tagline">Runtime for Heterogeneous APplications, Service Orchestration and DYnamism</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/rhapsody" class="badge badge-code">GitHub</a>
+            <a href="https://radical-cybertools.github.io/rhapsody/" class="badge badge-web">Docs</a>
+            <a href="https://pypi.org/project/rhapsody-py/" class="badge badge-pypi">PyPI</a>
+          </div>
+          <p class="tool-description">
+            <strong>RHAPSODY</strong> is a unified runtime for executing AI and HPC workloads on supercomputing infrastructures. It combines traditional scientific computing tasks with AI inference behind a single async-first API, with pluggable execution backends for local machines, HPC clusters (Dragon), and distributed systems (Dask), and scales to thousands of tasks and nodes.
+          </p>
+          <a href="main/#rhapsody" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+        <!-- RADICAL-AsyncFlow -->
+        <div class="tool-card">
+          <h3 class="tool-title"><a href="main/#radical-asyncflow">RADICAL-AsyncFlow</a></h3>
+          <p class="tool-tagline">Asynchronous workflow scripting</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/radical.asyncflow" class="badge badge-code">GitHub</a>
+            <a href="https://radical-cybertools.github.io/radical.asyncflow" class="badge badge-web">Docs</a>
+          </div>
+          <p class="tool-description">
+            <strong>RADICAL-AsyncFlow</strong> (RAF) is an asynchronous scripting library for building high-performance, scalable workflows that run on HPC systems, clusters, and local machines. It allows users to compose complex workflows from async and sync tasks with clear dependencies, while ensuring efficient execution at any scale with different execution backends.
+          </p>
+          <a href="main/#radical-asyncflow" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Frameworks -->
+  <section class="section" id="frameworks">
+    <div class="container">
+      <h2 class="section-title">Frameworks</h2>
+      <p class="section-lead">Domain-oriented frameworks built on the RADICAL Cybertools.</p>
+      <div class="tools-grid">
+
+        <!-- ROSE -->
+        <div class="tool-card">
+          <h3 class="tool-title"><a href="main/#rose">ROSE</a></h3>
+          <p class="tool-tagline">RADICAL Orchestrator for Surrogate Exploration</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/ROSE" class="badge badge-code">GitHub</a>
+            <a href="https://radical-cybertools.github.io/ROSE" class="badge badge-web">Docs</a>
+          </div>
+          <p class="tool-description">
+            <strong>ROSE</strong> is a Python framework designed for concurrent and adaptive execution of ML learning workflows on HPC resources. It enables scientists and engineers to develop active learning (AL) and reinforcement learning (RL) workflows via pre-defined learning policies for scientific discovery.
+          </p>
+          <a href="main/#rose" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+        <!-- IMPRESS -->
+        <div class="tool-card">
+          <h3 class="tool-title"><a href="main/#impress">IMPRESS</a></h3>
+          <p class="tool-tagline">Integrated Machine-learning for PRotEin Structures at Scale</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-collaboration/IMPRESS" class="badge badge-code">GitHub</a>
+            <a href="https://radical-project.github.io/impress" class="badge badge-web">Docs</a>
+            <a href="https://ieeexplore.ieee.org/document/11105916" class="badge badge-cite">Cite 2025</a>
+          </div>
+          <p class="tool-description">
+            <strong>IMPRESS</strong> is a high-performance computational framework for the inverse design of proteins using foundation models such as AlphaFold and ESM2. It uses a closed-loop design process that integrates structure prediction, sequence optimization, and machine learning-based analysis.
+          </p>
+          <a href="main/#impress" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+        <!-- DDSim -->
+        <div class="tool-card" data-repo="radical-collaboration/DeepDriveSim">
+          <h3 class="tool-title"><a href="main/#ddsim">DDSim</a></h3>
+          <p class="tool-tagline">Deep Learning-Driven Adaptive Simulations</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-collaboration/DeepDriveSim" class="badge badge-code">GitHub</a>
+            <a href="https://radical-collaboration.github.io/DeepDriveSim/" class="badge badge-web">Docs</a>
+          </div>
+          <p class="tool-description">
+            <strong>DDSim</strong> (DeepDriveSim) implements AI-steered ensemble simulation workflows, in which deep learning models guide and optimize simulations in real time. Built on ROSE and RADICAL-AsyncFlow, it runs an active-learning loop of simulation, training, prediction, and re-submission on local, RHAPSODY, or Dragon backends.
+          </p>
+          <a href="main/#ddsim" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+        <!-- Workflow MiniApp -->
+        <div class="tool-card">
+          <h3 class="tool-title"><a href="main/#workflow-miniapp">Workflow-MiniApp</a></h3>
+          <p class="tool-tagline">Portable, tunable representations of scientific workflows</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/workflow-mini-apps" class="badge badge-code">GitHub</a>
+            <a href="https://www.computer.org/csdl/proceedings-article/ccgrid/2024/956600a465/20Shd1ncZ9K" class="badge badge-cite">Cite 2024</a>
+          </div>
+          <p class="tool-description">
+            The <strong>Workflow MiniApp</strong> framework provides the environment to build compact, self-contained applications that emulate key aspects of larger scientific workflows, enabling researchers to explore, test, and optimize computational tasks without running the full-scale workflow. At its core is wfMiniAPI, an open-source Python and C++ library.
+          </p>
+          <a href="main/#workflow-miniapp" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Legacy Tools -->
+  <section class="section legacy" id="legacy">
+    <div class="container">
+      <h2 class="section-title">Legacy Tools</h2>
+      <p class="section-lead">Established RADICAL Cybertools that remain available and documented, and continue to underpin many existing applications and frameworks.</p>
+      <div class="tools-grid">
+
+        <!-- RADICAL-Pilot -->
+        <div class="tool-card">
+          <span class="legacy-note">Legacy</span>
+          <h3 class="tool-title"><a href="main/#radical-pilot">RADICAL-Pilot</a></h3>
+          <p class="tool-tagline">Pilot-Job system for HPC</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/radical.pilot" class="badge badge-code">GitHub</a>
+            <a href="https://radicalpilot.readthedocs.io" class="badge badge-web">Docs</a>
+            <a href="https://ieeexplore.ieee.org/document/9519521" class="badge badge-cite">Cite 2022</a>
+          </div>
+          <p class="tool-description">
+            <strong>RADICAL-Pilot</strong> (RP) is a scalable and flexible Pilot-Job system that provides application-level resource management capabilities on HPC resources, interfacing with resource managers such as Slurm and PBS(Pro) and task execution backends such as MPICH, OpenMPI, PRRTE, Flux, and Dragon.
+          </p>
+          <a href="main/#radical-pilot" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+        <!-- RADICAL-EnTK -->
+        <div class="tool-card">
+          <span class="legacy-note">Legacy</span>
+          <h3 class="tool-title"><a href="main/#radical-entk">RADICAL-EnTK</a></h3>
+          <p class="tool-tagline">Ensemble Toolkit</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/radical.entk" class="badge badge-code">GitHub</a>
+            <a href="https://radicalentk.readthedocs.io" class="badge badge-web">Docs</a>
+            <a href="https://ieeexplore.ieee.org/document/8425207" class="badge badge-cite">Cite 2018</a>
+          </div>
+          <p class="tool-description">
+            <strong>RADICAL-EnTK</strong> (Ensemble Toolkit) is a Python framework that simplifies the development and execution of ensemble applications on HPC systems, using Pipeline, Stage, and Task abstractions on top of RADICAL-Pilot.
+          </p>
+          <a href="main/#radical-entk" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+        <!-- RADICAL-SAGA -->
+        <div class="tool-card">
+          <span class="legacy-note">Legacy</span>
+          <h3 class="tool-title"><a href="main/#radical-saga">RADICAL-SAGA</a></h3>
+          <p class="tool-tagline">Infrastructure access layer</p>
+          <div class="tool-badges">
+            <a href="https://github.com/radical-cybertools/radical.saga" class="badge badge-code">GitHub</a>
+            <a href="https://radicalsaga.readthedocs.io" class="badge badge-web">Docs</a>
+          </div>
+          <p class="tool-description">
+            <strong>RADICAL-SAGA</strong> is a standards-based (OGF SAGA) interface that provides a homogeneous programming interface to HPC queuing systems, Grid, and Cloud services through a flexible adaptor architecture.
+          </p>
+          <a href="main/#radical-saga" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+
+        <!-- DeepDriveMD (GitHub link is the org; stats come from its main repo) -->
+        <div class="tool-card" data-repo="DeepDriveMD/DeepDriveMD-pipeline">
+          <span class="legacy-note">Legacy</span>
+          <h3 class="tool-title"><a href="main/#deepdrivemd">DeepDriveMD</a></h3>
+          <p class="tool-tagline">Deep-Learning Driven Adaptive Molecular Simulations</p>
+          <div class="tool-badges">
+            <a href="https://github.com/DeepDriveMD" class="badge badge-code">GitHub</a>
+            <a href="https://deepdrivemd.github.io" class="badge badge-web">Docs</a>
+            <a href="https://ieeexplore.ieee.org/document/9820679" class="badge badge-cite">Cite 2022</a>
+          </div>
+          <p class="tool-description">
+            <strong>DeepDriveMD</strong> (DDMD) is a Python framework for orchestrating AI-steered molecular dynamics (MD) simulations on HPC systems. Superseded by <a href="#frameworks">DDSim</a>, built on ROSE and RADICAL-AsyncFlow.
+          </p>
+          <a href="main/#deepdrivemd" class="learn-more">Learn more &rarr;</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      &copy; <a href="https://radical.rutgers.edu">RADICAL Research Group</a>, Rutgers University
+    </div>
+  </footer>
+  <script>
+    // Live GitHub stars / forks / watchers for each tool card.
+    // The repo comes from the card's data-repo attribute, or else from its GitHub badge.
+    // Results are cached in localStorage for 6 hours to stay well under GitHub's
+    // unauthenticated API limit (60 requests/hour per visitor IP).
+    (function () {
+      var CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+      var ICONS = {
+        stars: 'M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z',
+        forks: 'M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z',
+        watchers: 'M8 2c1.981 0 3.671.992 4.933 2.078 1.27 1.091 2.187 2.345 2.637 3.023a1.62 1.62 0 0 1 0 1.798c-.45.678-1.367 1.932-2.637 3.023C11.67 13.008 9.981 14 8 14c-1.981 0-3.671-.992-4.933-2.078C1.797 10.83.88 9.576.43 8.898a1.62 1.62 0 0 1 0-1.798c.45-.677 1.367-1.931 2.637-3.022C4.33 2.992 6.019 2 8 2ZM1.679 7.932a.12.12 0 0 0 0 .136c.411.622 1.241 1.75 2.366 2.717C5.176 11.758 6.527 12.5 8 12.5c1.473 0 2.825-.742 3.955-1.715 1.124-.967 1.954-2.096 2.366-2.717a.12.12 0 0 0 0-.136c-.412-.621-1.242-1.75-2.366-2.717C10.824 4.242 9.473 3.5 8 3.5c-1.473 0-2.825.742-3.955 1.715-1.124.967-1.954 2.096-2.366 2.717ZM8 10a2 2 0 1 1-.001-3.999A2 2 0 0 1 8 10Z'
+      };
+      var STATS = [
+        { key: 'stars',    field: 'stargazers_count',  label: 'Stars',    path: '/stargazers' },
+        { key: 'forks',    field: 'forks_count',       label: 'Forks',    path: '/forks' },
+        { key: 'watchers', field: 'subscribers_count', label: 'Watchers', path: '/watchers' }
+      ];
+
+      function fmt(n) {
+        return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n);
+      }
+
+      function repoFor(card) {
+        if (card.dataset.repo) return card.dataset.repo;
+        var a = card.querySelector('a.badge-code[href*="github.com/"]');
+        if (!a) return null;
+        var parts = new URL(a.href).pathname.split('/').filter(Boolean);
+        return parts.length >= 2 ? parts[0] + '/' + parts[1] : null;
+      }
+
+      function getRepo(repo) {
+        var key = 'rct-gh:' + repo;
+        try {
+          var cached = JSON.parse(localStorage.getItem(key));
+          if (cached && Date.now() - cached.t < CACHE_TTL_MS) return Promise.resolve(cached.d);
+        } catch (e) { /* ignore bad cache */ }
+        return fetch('https://api.github.com/repos/' + repo)
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (j) {
+            var d = {};
+            STATS.forEach(function (s) { d[s.field] = j[s.field]; });
+            try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+            return d;
+          });
+      }
+
+      document.querySelectorAll('.tool-card').forEach(function (card) {
+        var repo = repoFor(card);
+        var more = card.querySelector('.learn-more');
+        if (!repo || !more) return;
+
+        var footer = document.createElement('div');
+        footer.className = 'card-footer';
+        more.parentNode.insertBefore(footer, more);
+        footer.appendChild(more);
+
+        var stats = document.createElement('div');
+        stats.className = 'repo-stats';
+        stats.hidden = true;
+        footer.appendChild(stats);
+
+        getRepo(repo).then(function (d) {
+          STATS.forEach(function (s) {
+            if (typeof d[s.field] !== 'number') return;
+            var a = document.createElement('a');
+            a.className = 'repo-stat ' + s.key;
+            a.href = 'https://github.com/' + repo + s.path;
+            a.title = d[s.field] + ' ' + s.label + ' on GitHub';
+            a.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + ICONS[s.key] + '"></path></svg>';
+            a.appendChild(document.createTextNode(fmt(d[s.field])));
+            stats.appendChild(a);
+          });
+          stats.hidden = !stats.children.length;
+        }).catch(function () { /* GitHub unreachable or rate-limited: leave stats hidden */ });
+      });
+    })();
+  </script>
+</body>
+</html>
