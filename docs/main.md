@@ -15,7 +15,7 @@ flexibility across disciplines and use cases.
 At its core, RHAPSODY provides a unified runtime for executing heterogeneous 
 AI and HPC workloads, while RADICAL-AsyncFlow provides effective abstractions 
 for describing asynchronous and adaptive workflows. Domain-oriented 
-frameworks, such as ROSE, IMPRESS, and DeepDriveMD, extend these capabilities 
+frameworks, such as ROSE, IMPRESS, and DDSim, extend these capabilities 
 to specific scientific areas, ranging from biomolecular simulations to drug 
 discovery and materials science. Together, the RCTs form a flexible ecosystem 
 that empowers scientists to develop scalable, asynchronous, adaptive, and 
@@ -27,12 +27,13 @@ data-driven workflows, accelerating discovery across disciplines.
 * **Frameworks**
     * [ROSE](#rose) (RADICAL Orchestrator for Surrogate Exploration)
     * [IMPRESS](#impress) (Integrated Machine-learning for PRotEin Structures at Scale)
-    * [DeepDriveMD](#deepdrivemd) (Deep-Learning Driven Adaptive Molecular Simulations)
+    * [DDSim](#ddsim) (Deep Learning-Driven Adaptive Simulations)
     * [Workflow-MiniApp](#workflow-miniapp)
 * **Legacy tools**
     * [RADICAL-Pilot](#radical-pilot)
     * [RADICAL-EnTK](#radical-entk) (Ensemble ToolKit)
     * [RADICAL-SAGA](#radical-saga)
+    * [DeepDriveMD](#deepdrivemd) (Deep-Learning Driven Adaptive Molecular Simulations)
 
 ---
 
@@ -41,7 +42,7 @@ data-driven workflows, accelerating discovery across disciplines.
 ### RHAPSODY
 [![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/radical-cybertools/rhapsody)
 [![Static Badge](https://img.shields.io/badge/Web-Online-D55369)](https://radical-cybertools.github.io/rhapsody/)
-[![PyPI Version](https://img.shields.io/pypi/v/rhapsody-py.svg)](https://pypi.org/project/rhapsody-py/)
+[![Static Badge](https://img.shields.io/badge/PyPI-rhapsody--py-E08A3C)](https://pypi.org/project/rhapsody-py/)
 
 **RHAPSODY** (Runtime for Heterogeneous APplications, Service Orchestration 
 and DYnamism) is a unified runtime for executing AI and HPC workloads on 
@@ -173,28 +174,19 @@ validation and model refinement.
   doi={10.1109/IPDPSW66978.2025.00157}}
 ```
 
-### DeepDriveMD
-[![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/DeepDriveMD)
-[![Static Badge](https://img.shields.io/badge/Web-Online-D55369)](https://deepdrivemd.github.io)
-[![Static Badge](https://img.shields.io/badge/Cite-2022-62B365)](https://ieeexplore.ieee.org/document/9820679)
+### DDSim
+[![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/radical-collaboration/DeepDriveSim)
+[![Static Badge](https://img.shields.io/badge/Web-Online-D55369)](https://radical-collaboration.github.io/DeepDriveSim/)
 
-**DeepDriveMD**: Deep-Learning Driven Adaptive Molecular Simulations (DDMD) is
-a Python framework for orchestrating AI-steered molecular dynamics (MD) 
-simulations on HPC systems. The next generation of DDMD is built on ROSE, it 
-enables concurrent ensembles of MD simulations and AI model training, 
-intermittently steering simulations toward novel starting points based on 
-model predictions.
-
-#### Citation
-```bibtex
-@inproceedings{deepdrivemd2022,
-  author={Brace, Alexander and Yakushin, Igor and Ma, Heng and Trifan, Anda and Munson, Todd and Foster, Ian and Ramanathan, Arvind and Lee, Hyungro and Turilli, Matteo and Jha, Shantenu},
-  booktitle={2022 IEEE International Parallel and Distributed Processing Symposium (IPDPS)}, 
-  title={Coupling streaming AI and HPC ensembles to achieve 100–1000× faster biomolecular simulations}, 
-  year={2022},
-  pages={806-816},
-  doi={10.1109/IPDPS53621.2022.00083}}
-```
+**DDSim** (DeepDriveSim): Deep Learning-Driven Adaptive Simulations is a 
+toolkit that implements AI-steered ensemble simulation workflows, using deep 
+learning models to guide and optimize simulations in real time. Built on ROSE 
+and RADICAL-AsyncFlow, DDSim runs an active-learning loop (simulation, 
+training, prediction, cancellation, and re-submission), balances resources 
+between simulations and training, and supports local, RHAPSODY, and Dragon 
+execution backends. DDSim is developed by Brookhaven National Laboratory and 
+the RADICAL Laboratory at Rutgers University, in collaboration with Argonne 
+National Laboratory, and is the successor of [DeepDriveMD](#deepdrivemd).
 
 ### Workflow-MiniApp
 [![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/radical-cybertools/workflow-mini-apps)
@@ -335,3 +327,26 @@ production HPC queuing systems, Grid, and Cloud services. A flexible adaptor
 architecture binds API calls to the respective backends (e.g., SSH/GSISSH, 
 PBS/Torque, Slurm, Condor), with a focus on ease of use and simple user-space 
 deployment in heterogeneous distributed computing environments.
+
+### DeepDriveMD
+[![Static Badge](https://img.shields.io/badge/Code-GitHub-4378BD)](https://github.com/DeepDriveMD)
+[![Static Badge](https://img.shields.io/badge/Web-Online-D55369)](https://deepdrivemd.github.io)
+[![Static Badge](https://img.shields.io/badge/Cite-2022-62B365)](https://ieeexplore.ieee.org/document/9820679)
+
+**DeepDriveMD**: Deep-Learning Driven Adaptive Molecular Simulations (DDMD) is
+a Python framework for orchestrating AI-steered molecular dynamics (MD) 
+simulations on HPC systems. It enables concurrent ensembles of MD simulations 
+and AI model training, intermittently steering simulations toward novel 
+starting points based on model predictions. DeepDriveMD is superseded by 
+[DDSim](#ddsim), which is built on ROSE and RADICAL-AsyncFlow.
+
+#### Citation
+```bibtex
+@inproceedings{deepdrivemd2022,
+  author={Brace, Alexander and Yakushin, Igor and Ma, Heng and Trifan, Anda and Munson, Todd and Foster, Ian and Ramanathan, Arvind and Lee, Hyungro and Turilli, Matteo and Jha, Shantenu},
+  booktitle={2022 IEEE International Parallel and Distributed Processing Symposium (IPDPS)}, 
+  title={Coupling streaming AI and HPC ensembles to achieve 100–1000× faster biomolecular simulations}, 
+  year={2022},
+  pages={806-816},
+  doi={10.1109/IPDPS53621.2022.00083}}
+```
